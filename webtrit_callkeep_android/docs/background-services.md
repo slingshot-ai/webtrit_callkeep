@@ -122,6 +122,12 @@ service only ever sees the copy serialized into each start intent.
   Android 14+ a background promotion (the sticky restart) rejects the `microphone` type with
   `SecurityException`; the service falls back to the plain `phoneCall` type so the restart
   does not crash-loop.
+- After each promotion that carries calls, the service reports the microphone outcome
+  (`granted`, `rejected`, `missingPermission`, `notRequired`) for every call it holds through
+  `CallMediaEvent.MicrophoneServiceStatusChanged`; `ForegroundService` forwards it to Dart as
+  `PDelegateFlutterApi.didChangeMicrophoneServiceStatus`. `PHostApi.retryMicrophoneService`
+  promotes the running service again and returns the new outcome. `StandaloneCallService`
+  does the same for its active-call promotion.
 - After posting the notification it broadcasts `IC_ACTIVE_CALL_VISIBLE` so
   `IncomingCallService` can give up its now-redundant notification (see above).
 - Returns `START_STICKY` for starts carrying calls (if the process is killed mid-call, the

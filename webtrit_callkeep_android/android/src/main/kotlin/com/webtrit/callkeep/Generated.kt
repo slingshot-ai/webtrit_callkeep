@@ -436,6 +436,19 @@ enum class PCallkeepDisconnectCauseType(val raw: Int) {
   }
 }
 
+enum class PCallkeepMicrophoneServiceStatus(val raw: Int) {
+  GRANTED(0),
+  REJECTED(1),
+  MISSING_PERMISSION(2),
+  NOT_REQUIRED(3);
+
+  companion object {
+    fun ofRaw(raw: Int): PCallkeepMicrophoneServiceStatus? {
+      return values().firstOrNull { it.raw == raw }
+    }
+  }
+}
+
 /** Generated class from Pigeon that represents data sent in messages. */
 data class PIOSOptions (
   val localizedName: String,
@@ -1106,66 +1119,71 @@ private open class GeneratedPigeonCodec : StandardMessageCodec() {
         }
       }
       142.toByte() -> {
-        return (readValue(buffer) as? List<Any?>)?.let {
-          PIOSOptions.fromList(it)
+        return (readValue(buffer) as Long?)?.let {
+          PCallkeepMicrophoneServiceStatus.ofRaw(it.toInt())
         }
       }
       143.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          PAndroidOptions.fromList(it)
+          PIOSOptions.fromList(it)
         }
       }
       144.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          POptions.fromList(it)
+          PAndroidOptions.fromList(it)
         }
       }
       145.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          PAudioDevice.fromList(it)
+          POptions.fromList(it)
         }
       }
       146.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          PPermissionResult.fromList(it)
+          PAudioDevice.fromList(it)
         }
       }
       147.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          PHandle.fromList(it)
+          PPermissionResult.fromList(it)
         }
       }
       148.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          PEndCallReason.fromList(it)
+          PHandle.fromList(it)
         }
       }
       149.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          PIncomingCallError.fromList(it)
+          PEndCallReason.fromList(it)
         }
       }
       150.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          PCallRequestError.fromList(it)
+          PIncomingCallError.fromList(it)
         }
       }
       151.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          PCallkeepIncomingCallData.fromList(it)
+          PCallRequestError.fromList(it)
         }
       }
       152.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          PCallkeepServiceStatus.fromList(it)
+          PCallkeepIncomingCallData.fromList(it)
         }
       }
       153.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          PCallkeepDisconnectCause.fromList(it)
+          PCallkeepServiceStatus.fromList(it)
         }
       }
       154.toByte() -> {
+        return (readValue(buffer) as? List<Any?>)?.let {
+          PCallkeepDisconnectCause.fromList(it)
+        }
+      }
+      155.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
           PCallkeepConnection.fromList(it)
         }
@@ -1227,56 +1245,60 @@ private open class GeneratedPigeonCodec : StandardMessageCodec() {
         stream.write(141)
         writeValue(stream, value.raw.toLong())
       }
-      is PIOSOptions -> {
+      is PCallkeepMicrophoneServiceStatus -> {
         stream.write(142)
-        writeValue(stream, value.toList())
+        writeValue(stream, value.raw.toLong())
       }
-      is PAndroidOptions -> {
+      is PIOSOptions -> {
         stream.write(143)
         writeValue(stream, value.toList())
       }
-      is POptions -> {
+      is PAndroidOptions -> {
         stream.write(144)
         writeValue(stream, value.toList())
       }
-      is PAudioDevice -> {
+      is POptions -> {
         stream.write(145)
         writeValue(stream, value.toList())
       }
-      is PPermissionResult -> {
+      is PAudioDevice -> {
         stream.write(146)
         writeValue(stream, value.toList())
       }
-      is PHandle -> {
+      is PPermissionResult -> {
         stream.write(147)
         writeValue(stream, value.toList())
       }
-      is PEndCallReason -> {
+      is PHandle -> {
         stream.write(148)
         writeValue(stream, value.toList())
       }
-      is PIncomingCallError -> {
+      is PEndCallReason -> {
         stream.write(149)
         writeValue(stream, value.toList())
       }
-      is PCallRequestError -> {
+      is PIncomingCallError -> {
         stream.write(150)
         writeValue(stream, value.toList())
       }
-      is PCallkeepIncomingCallData -> {
+      is PCallRequestError -> {
         stream.write(151)
         writeValue(stream, value.toList())
       }
-      is PCallkeepServiceStatus -> {
+      is PCallkeepIncomingCallData -> {
         stream.write(152)
         writeValue(stream, value.toList())
       }
-      is PCallkeepDisconnectCause -> {
+      is PCallkeepServiceStatus -> {
         stream.write(153)
         writeValue(stream, value.toList())
       }
-      is PCallkeepConnection -> {
+      is PCallkeepDisconnectCause -> {
         stream.write(154)
+        writeValue(stream, value.toList())
+      }
+      is PCallkeepConnection -> {
+        stream.write(155)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)
@@ -1861,6 +1883,7 @@ interface PHostApi {
   fun setAudioDevice(callId: String, device: PAudioDevice, callback: (Result<PCallRequestError?>) -> Unit)
   fun sendDTMF(callId: String, key: String, callback: (Result<PCallRequestError?>) -> Unit)
   fun onDelegateSet()
+  fun retryMicrophoneService(callId: String): PCallkeepMicrophoneServiceStatus?
 
   companion object {
     /** The codec used by PHostApi. */
@@ -2212,6 +2235,23 @@ interface PHostApi {
           channel.setMessageHandler(null)
         }
       }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.webtrit_callkeep_android.PHostApi.retryMicrophoneService$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val callIdArg = args[0] as String
+            val wrapped: List<Any?> = try {
+              listOf(api.retryMicrophoneService(callIdArg))
+            } catch (exception: Throwable) {
+              GeneratedPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
     }
   }
 }
@@ -2496,6 +2536,23 @@ class PDelegateFlutterApi(private val binaryMessenger: BinaryMessenger, private 
     val channelName = "dev.flutter.pigeon.webtrit_callkeep_android.PDelegateFlutterApi.didDeactivateAudioSession$separatedMessageChannelSuffix"
     val channel = BasicMessageChannel<Any?>(binaryMessenger, channelName, codec)
     channel.send(null) {
+      if (it is List<*>) {
+        if (it.size > 1) {
+          callback(Result.failure(FlutterError(it[0] as String, it[1] as String, it[2] as String?)))
+        } else {
+          callback(Result.success(Unit))
+        }
+      } else {
+        callback(Result.failure(GeneratedPigeonUtils.createConnectionError(channelName)))
+      } 
+    }
+  }
+  fun didChangeMicrophoneServiceStatus(callIdArg: String, statusArg: PCallkeepMicrophoneServiceStatus, callback: (Result<Unit>) -> Unit)
+{
+    val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
+    val channelName = "dev.flutter.pigeon.webtrit_callkeep_android.PDelegateFlutterApi.didChangeMicrophoneServiceStatus$separatedMessageChannelSuffix"
+    val channel = BasicMessageChannel<Any?>(binaryMessenger, channelName, codec)
+    channel.send(listOf(callIdArg, statusArg)) {
       if (it is List<*>) {
         if (it.size > 1) {
           callback(Result.failure(FlutterError(it[0] as String, it[1] as String, it[2] as String?)))

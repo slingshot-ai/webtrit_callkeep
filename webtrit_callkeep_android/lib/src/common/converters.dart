@@ -213,6 +213,21 @@ extension PCallkeepAndroidCallDeliveryModeConverter on PCallkeepAndroidCallDeliv
   }
 }
 
+extension PCallkeepMicrophoneServiceStatusConverter on PCallkeepMicrophoneServiceStatus {
+  CallkeepMicrophoneServiceStatus toCallkeep() {
+    switch (this) {
+      case PCallkeepMicrophoneServiceStatus.granted:
+        return CallkeepMicrophoneServiceStatus.granted;
+      case PCallkeepMicrophoneServiceStatus.rejected:
+        return CallkeepMicrophoneServiceStatus.rejected;
+      case PCallkeepMicrophoneServiceStatus.missingPermission:
+        return CallkeepMicrophoneServiceStatus.missingPermission;
+      case PCallkeepMicrophoneServiceStatus.notRequired:
+        return CallkeepMicrophoneServiceStatus.notRequired;
+    }
+  }
+}
+
 extension CallkeepLifecycleTypeConverter on CallkeepLifecycleEvent {
   PCallkeepLifecycleEvent toPigeon() {
     switch (this) {

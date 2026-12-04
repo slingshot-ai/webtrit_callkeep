@@ -63,6 +63,10 @@ enum class CallMediaEvent : ConnectionEvent {
     AudioDevicesUpdate,
     SentDTMF,
     ConnectionHolding,
+
+    // Sent in the main process only, by ActiveCallService and StandaloneCallService, after each
+    // promotion of an active call to the foreground.
+    MicrophoneServiceStatusChanged,
 }
 
 /**

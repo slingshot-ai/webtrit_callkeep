@@ -10,6 +10,7 @@ import android.os.Build
 import android.os.IBinder
 import androidx.annotation.Keep
 import androidx.core.app.NotificationCompat
+import com.webtrit.callkeep.PCallkeepMicrophoneServiceStatus
 import com.webtrit.callkeep.PIncomingCallError
 import com.webtrit.callkeep.R
 import com.webtrit.callkeep.common.ActivityHolder
@@ -28,6 +29,8 @@ import com.webtrit.callkeep.services.broadcaster.CallCommandEvent
 import com.webtrit.callkeep.services.broadcaster.CallLifecycleEvent
 import com.webtrit.callkeep.services.broadcaster.CallMediaEvent
 import com.webtrit.callkeep.services.core.CallkeepCore
+import com.webtrit.callkeep.services.services.active_call.MicrophoneServiceStatusEvent
+import com.webtrit.callkeep.services.services.active_call.startCallForeground
 import java.util.concurrent.ConcurrentHashMap
 import com.webtrit.callkeep.managers.AudioManager as CallkeepAudioManager
 
@@ -121,6 +124,7 @@ class StandaloneCallService : Service() {
         // yet exist in the system.
         NotificationChannelManager.registerNotificationChannels(applicationContext)
         isRunning = true
+        running = this
         // Do NOT call promoteToForeground() here.
         //
         // This service is started via two different mechanisms:
@@ -219,6 +223,9 @@ class StandaloneCallService : Service() {
         ringtoneManager.stopRingtone()
         ringtoneManager.stopCallWaitingTone()
         isRunning = false
+        if (running === this) {
+            running = null
+        }
         isForeground = false
         stopForeground(STOP_FOREGROUND_REMOVE)
         super.onDestroy()
@@ -362,7 +369,7 @@ class StandaloneCallService : Service() {
      * [com.webtrit.callkeep.services.services.incoming_call.IncomingCallService] notification
      * instead) - it is re-posted under the same [NOTIFICATION_ID] without Answer/Decline actions.
      */
-    private fun showActiveCallNotification(metadata: CallMetadata) {
+    private fun showActiveCallNotification(metadata: CallMetadata): PCallkeepMicrophoneServiceStatus {
         val notification =
             StandaloneActiveCallNotificationBuilder()
                 .apply { setCallMetaData(metadata) }
@@ -373,12 +380,16 @@ class StandaloneCallService : Service() {
         // Android 14+. If a race still leaves the app ineligible (SecurityException), fall back
         // to the phone-call type: the call proceeds, the microphone works while the app is in
         // the foreground, only background microphone access is lost.
-        try {
-            startForegroundServiceCompat(this, NOTIFICATION_ID, notification, activeCallForegroundServiceType)
-        } catch (e: SecurityException) {
-            Log.w(TAG, "showActiveCallNotification: microphone type rejected, falling back to phone-call type", e)
-            startForegroundServiceCompat(this, NOTIFICATION_ID, notification, ringingForegroundServiceType)
-        }
+        val status =
+            startCallForeground(
+                NOTIFICATION_ID,
+                notification,
+                activeCallForegroundServiceType,
+                ringingForegroundServiceType,
+            )
+        MicrophoneServiceStatusEvent.report(metadata.callId, status)
+
+        return status
     }
 
     private fun handleOutgoingCall(metadata: CallMetadata) {
@@ -696,6 +707,24 @@ class StandaloneCallService : Service() {
         @Volatile
         var isRunning: Boolean = false
             private set
+
+        @Volatile
+        private var running: StandaloneCallService? = null
+
+        /**
+         * Promotes the running service to the foreground again for the answered call [callId]
+         * and reports the microphone outcome. Returns null when [callId] is not an answered call
+         * of a running service. Must run on the main thread.
+         */
+        fun retryMicrophoneService(callId: String): PCallkeepMicrophoneServiceStatus? {
+            val service = running ?: return null
+            if (callId !in answeredCallIds) {
+                return null
+            }
+            val metadata = callMetadataMap[callId] ?: return null
+
+            return service.showActiveCallNotification(metadata)
+        }
 
         // Call state shared within the :callkeep_core process JVM.
         // Written on the main thread (onStartCommand); read from static dispatch methods

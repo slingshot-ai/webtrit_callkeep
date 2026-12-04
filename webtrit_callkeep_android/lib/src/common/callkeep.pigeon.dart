@@ -9,22 +9,14 @@ import 'dart:typed_data' show Float64List, Int32List, Int64List;
 import 'package:flutter/services.dart';
 import 'package:meta/meta.dart' show immutable, protected, visibleForTesting;
 
-Object? _extractReplyValueOrThrow(
-    List<Object?>? replyList,
-    String channelName, {
-    required bool isNullValid,
-}) {
+Object? _extractReplyValueOrThrow(List<Object?>? replyList, String channelName, {required bool isNullValid}) {
   if (replyList == null) {
     throw PlatformException(
       code: 'channel-error',
       message: 'Unable to establish connection on channel: "$channelName".',
     );
   } else if (replyList.length > 1) {
-    throw PlatformException(
-      code: replyList[0]! as String,
-      message: replyList[1] as String?,
-      details: replyList[2],
-    );
+    throw PlatformException(code: replyList[0]! as String, message: replyList[1] as String?, details: replyList[2]);
   } else if (!isNullValid && (replyList.isNotEmpty && replyList[0] == null)) {
     throw PlatformException(
       code: 'null-error',
@@ -33,7 +25,6 @@ Object? _extractReplyValueOrThrow(
   }
   return replyList.firstOrNull;
 }
-
 
 List<Object?> wrapResponse({Object? result, PlatformException? error, bool empty = false}) {
   if (empty) {
@@ -44,6 +35,7 @@ List<Object?> wrapResponse({Object? result, PlatformException? error, bool empty
   }
   return <Object?>[error.code, error.message, error.details];
 }
+
 bool _deepEquals(Object? a, Object? b) {
   if (identical(a, b)) {
     return true;
@@ -55,9 +47,7 @@ bool _deepEquals(Object? a, Object? b) {
     return a == b;
   }
   if (a is List && b is List) {
-    return a.length == b.length &&
-        a.indexed
-            .every(((int, dynamic) item) => _deepEquals(item.$2, b[item.$1]));
+    return a.length == b.length && a.indexed.every(((int, dynamic) item) => _deepEquals(item.$2, b[item.$1]));
   }
   if (a is Map && b is Map) {
     if (a.length != b.length) {
@@ -106,44 +96,17 @@ int _deepHash(Object? value) {
   return value.hashCode;
 }
 
+enum PCallkeepPermission { readPhoneState, readPhoneNumbers }
 
-enum PCallkeepPermission {
-  readPhoneState,
-  readPhoneNumbers,
-}
+enum PSpecialPermissionStatusTypeEnum { denied, granted, unknown }
 
-enum PSpecialPermissionStatusTypeEnum {
-  denied,
-  granted,
-  unknown,
-}
+enum PCallkeepAndroidBatteryMode { unrestricted, optimized, restricted, unknown }
 
-enum PCallkeepAndroidBatteryMode {
-  unrestricted,
-  optimized,
-  restricted,
-  unknown,
-}
+enum PCallkeepAndroidCallDeliveryMode { telecom, standalone, unknown }
 
-enum PCallkeepAndroidCallDeliveryMode {
-  telecom,
-  standalone,
-  unknown,
-}
+enum PHandleTypeEnum { generic, number, email }
 
-enum PHandleTypeEnum {
-  generic,
-  number,
-  email,
-}
-
-enum PCallInfoConsts {
-  uuid,
-  dtmf,
-  isVideo,
-  number,
-  name,
-}
+enum PCallInfoConsts { uuid, dtmf, isVideo, number, name }
 
 enum PEndCallReasonEnum {
   failed,
@@ -155,14 +118,7 @@ enum PEndCallReasonEnum {
   missedWhileConnecting,
 }
 
-enum PAudioDeviceType {
-  earpiece,
-  speaker,
-  bluetooth,
-  wiredHeadset,
-  streaming,
-  unknown,
-}
+enum PAudioDeviceType { earpiece, speaker, bluetooth, wiredHeadset, streaming, unknown }
 
 enum PIncomingCallErrorEnum {
   unknown,
@@ -173,6 +129,7 @@ enum PIncomingCallErrorEnum {
   filteredByDoNotDisturb,
   filteredByBlockList,
   internal,
+
   /// Android only.
   ///
   /// Telecom rejected the incoming call registration via
@@ -203,6 +160,7 @@ enum PCallRequestErrorEnum {
   maximumCallGroupsReached,
   internal,
   emergencyNumber,
+
   /// Android only.
   ///
   /// Triggered when the phone is not registered as a self-managed
@@ -211,6 +169,7 @@ enum PCallRequestErrorEnum {
   /// `CALL_PHONE permission required to place calls`, because it attempts
   /// to use the GSM dialer instead of VoIP.
   selfManagedPhoneAccountNotRegistered,
+
   /// Android only.
   ///
   /// Occurs when the outgoing/incoming call request times out because the
@@ -227,15 +186,7 @@ enum PCallRequestErrorEnum {
   timeout,
 }
 
-enum PCallkeepLifecycleEvent {
-  onCreate,
-  onStart,
-  onResume,
-  onPause,
-  onStop,
-  onDestroy,
-  onAny,
-}
+enum PCallkeepLifecycleEvent { onCreate, onStart, onResume, onPause, onStop, onDestroy, onAny }
 
 enum PCallkeepConnectionState {
   stateInitializing,
@@ -263,6 +214,8 @@ enum PCallkeepDisconnectCauseType {
   answeredElsewhere,
   callPulled,
 }
+
+enum PCallkeepMicrophoneServiceStatus { granted, rejected, missingPermission, notRequired }
 
 class PIOSOptions {
   PIOSOptions({
@@ -322,7 +275,8 @@ class PIOSOptions {
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static PIOSOptions decode(Object result) {
     result as List<Object?>;
@@ -351,7 +305,18 @@ class PIOSOptions {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(localizedName, other.localizedName) && _deepEquals(ringtoneSound, other.ringtoneSound) && _deepEquals(ringbackSound, other.ringbackSound) && _deepEquals(iconTemplateImageAssetName, other.iconTemplateImageAssetName) && _deepEquals(maximumCallGroups, other.maximumCallGroups) && _deepEquals(maximumCallsPerCallGroup, other.maximumCallsPerCallGroup) && _deepEquals(supportsHandleTypeGeneric, other.supportsHandleTypeGeneric) && _deepEquals(supportsHandleTypePhoneNumber, other.supportsHandleTypePhoneNumber) && _deepEquals(supportsHandleTypeEmailAddress, other.supportsHandleTypeEmailAddress) && _deepEquals(supportsVideo, other.supportsVideo) && _deepEquals(includesCallsInRecents, other.includesCallsInRecents) && _deepEquals(driveIdleTimerDisabled, other.driveIdleTimerDisabled);
+    return _deepEquals(localizedName, other.localizedName) &&
+        _deepEquals(ringtoneSound, other.ringtoneSound) &&
+        _deepEquals(ringbackSound, other.ringbackSound) &&
+        _deepEquals(iconTemplateImageAssetName, other.iconTemplateImageAssetName) &&
+        _deepEquals(maximumCallGroups, other.maximumCallGroups) &&
+        _deepEquals(maximumCallsPerCallGroup, other.maximumCallsPerCallGroup) &&
+        _deepEquals(supportsHandleTypeGeneric, other.supportsHandleTypeGeneric) &&
+        _deepEquals(supportsHandleTypePhoneNumber, other.supportsHandleTypePhoneNumber) &&
+        _deepEquals(supportsHandleTypeEmailAddress, other.supportsHandleTypeEmailAddress) &&
+        _deepEquals(supportsVideo, other.supportsVideo) &&
+        _deepEquals(includesCallsInRecents, other.includesCallsInRecents) &&
+        _deepEquals(driveIdleTimerDisabled, other.driveIdleTimerDisabled);
   }
 
   @override
@@ -405,7 +370,8 @@ class PAndroidOptions {
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static PAndroidOptions decode(Object result) {
     result as List<Object?>;
@@ -428,7 +394,12 @@ class PAndroidOptions {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(ringtoneSound, other.ringtoneSound) && _deepEquals(ringbackSound, other.ringbackSound) && _deepEquals(incomingCallFullScreen, other.incomingCallFullScreen) && _deepEquals(incomingCallTimeoutMs, other.incomingCallTimeoutMs) && _deepEquals(outgoingCallTimeoutMs, other.outgoingCallTimeoutMs) && _deepEquals(logFilePath, other.logFilePath);
+    return _deepEquals(ringtoneSound, other.ringtoneSound) &&
+        _deepEquals(ringbackSound, other.ringbackSound) &&
+        _deepEquals(incomingCallFullScreen, other.incomingCallFullScreen) &&
+        _deepEquals(incomingCallTimeoutMs, other.incomingCallTimeoutMs) &&
+        _deepEquals(outgoingCallTimeoutMs, other.outgoingCallTimeoutMs) &&
+        _deepEquals(logFilePath, other.logFilePath);
   }
 
   @override
@@ -442,31 +413,23 @@ class PAndroidOptions {
 }
 
 class POptions {
-  POptions({
-    required this.ios,
-    required this.android,
-  });
+  POptions({required this.ios, required this.android});
 
   PIOSOptions ios;
 
   PAndroidOptions android;
 
   List<Object?> _toList() {
-    return <Object?>[
-      ios,
-      android,
-    ];
+    return <Object?>[ios, android];
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static POptions decode(Object result) {
     result as List<Object?>;
-    return POptions(
-      ios: result[0]! as PIOSOptions,
-      android: result[1]! as PAndroidOptions,
-    );
+    return POptions(ios: result[0]! as PIOSOptions, android: result[1]! as PAndroidOptions);
   }
 
   @override
@@ -492,11 +455,7 @@ class POptions {
 }
 
 class PAudioDevice {
-  PAudioDevice({
-    required this.type,
-    this.id,
-    this.name,
-  });
+  PAudioDevice({required this.type, this.id, this.name});
 
   PAudioDeviceType type;
 
@@ -505,23 +464,16 @@ class PAudioDevice {
   String? name;
 
   List<Object?> _toList() {
-    return <Object?>[
-      type,
-      id,
-      name,
-    ];
+    return <Object?>[type, id, name];
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static PAudioDevice decode(Object result) {
     result as List<Object?>;
-    return PAudioDevice(
-      type: result[0]! as PAudioDeviceType,
-      id: result[1] as String?,
-      name: result[2] as String?,
-    );
+    return PAudioDevice(type: result[0]! as PAudioDeviceType, id: result[1] as String?, name: result[2] as String?);
   }
 
   @override
@@ -547,24 +499,19 @@ class PAudioDevice {
 }
 
 class PPermissionResult {
-  PPermissionResult({
-    required this.permission,
-    required this.status,
-  });
+  PPermissionResult({required this.permission, required this.status});
 
   PCallkeepPermission permission;
 
   PSpecialPermissionStatusTypeEnum status;
 
   List<Object?> _toList() {
-    return <Object?>[
-      permission,
-      status,
-    ];
+    return <Object?>[permission, status];
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static PPermissionResult decode(Object result) {
     result as List<Object?>;
@@ -597,31 +544,23 @@ class PPermissionResult {
 }
 
 class PHandle {
-  PHandle({
-    required this.type,
-    required this.value,
-  });
+  PHandle({required this.type, required this.value});
 
   PHandleTypeEnum type;
 
   String value;
 
   List<Object?> _toList() {
-    return <Object?>[
-      type,
-      value,
-    ];
+    return <Object?>[type, value];
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static PHandle decode(Object result) {
     result as List<Object?>;
-    return PHandle(
-      type: result[0]! as PHandleTypeEnum,
-      value: result[1]! as String,
-    );
+    return PHandle(type: result[0]! as PHandleTypeEnum, value: result[1]! as String);
   }
 
   @override
@@ -647,26 +586,21 @@ class PHandle {
 }
 
 class PEndCallReason {
-  PEndCallReason({
-    required this.value,
-  });
+  PEndCallReason({required this.value});
 
   PEndCallReasonEnum value;
 
   List<Object?> _toList() {
-    return <Object?>[
-      value,
-    ];
+    return <Object?>[value];
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static PEndCallReason decode(Object result) {
     result as List<Object?>;
-    return PEndCallReason(
-      value: result[0]! as PEndCallReasonEnum,
-    );
+    return PEndCallReason(value: result[0]! as PEndCallReasonEnum);
   }
 
   @override
@@ -692,26 +626,21 @@ class PEndCallReason {
 }
 
 class PIncomingCallError {
-  PIncomingCallError({
-    required this.value,
-  });
+  PIncomingCallError({required this.value});
 
   PIncomingCallErrorEnum value;
 
   List<Object?> _toList() {
-    return <Object?>[
-      value,
-    ];
+    return <Object?>[value];
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static PIncomingCallError decode(Object result) {
     result as List<Object?>;
-    return PIncomingCallError(
-      value: result[0]! as PIncomingCallErrorEnum,
-    );
+    return PIncomingCallError(value: result[0]! as PIncomingCallErrorEnum);
   }
 
   @override
@@ -737,26 +666,21 @@ class PIncomingCallError {
 }
 
 class PCallRequestError {
-  PCallRequestError({
-    required this.value,
-  });
+  PCallRequestError({required this.value});
 
   PCallRequestErrorEnum value;
 
   List<Object?> _toList() {
-    return <Object?>[
-      value,
-    ];
+    return <Object?>[value];
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static PCallRequestError decode(Object result) {
     result as List<Object?>;
-    return PCallRequestError(
-      value: result[0]! as PCallRequestErrorEnum,
-    );
+    return PCallRequestError(value: result[0]! as PCallRequestErrorEnum);
   }
 
   @override
@@ -782,12 +706,7 @@ class PCallRequestError {
 }
 
 class PCallkeepIncomingCallData {
-  PCallkeepIncomingCallData({
-    required this.callId,
-    this.handle,
-    this.displayName,
-    required this.hasVideo,
-  });
+  PCallkeepIncomingCallData({required this.callId, this.handle, this.displayName, required this.hasVideo});
 
   String callId;
 
@@ -798,16 +717,12 @@ class PCallkeepIncomingCallData {
   bool hasVideo;
 
   List<Object?> _toList() {
-    return <Object?>[
-      callId,
-      handle,
-      displayName,
-      hasVideo,
-    ];
+    return <Object?>[callId, handle, displayName, hasVideo];
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static PCallkeepIncomingCallData decode(Object result) {
     result as List<Object?>;
@@ -828,7 +743,10 @@ class PCallkeepIncomingCallData {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(callId, other.callId) && _deepEquals(handle, other.handle) && _deepEquals(displayName, other.displayName) && _deepEquals(hasVideo, other.hasVideo);
+    return _deepEquals(callId, other.callId) &&
+        _deepEquals(handle, other.handle) &&
+        _deepEquals(displayName, other.displayName) &&
+        _deepEquals(hasVideo, other.hasVideo);
   }
 
   @override
@@ -842,26 +760,21 @@ class PCallkeepIncomingCallData {
 }
 
 class PCallkeepServiceStatus {
-  PCallkeepServiceStatus({
-    required this.lifecycleEvent,
-  });
+  PCallkeepServiceStatus({required this.lifecycleEvent});
 
   PCallkeepLifecycleEvent lifecycleEvent;
 
   List<Object?> _toList() {
-    return <Object?>[
-      lifecycleEvent,
-    ];
+    return <Object?>[lifecycleEvent];
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static PCallkeepServiceStatus decode(Object result) {
     result as List<Object?>;
-    return PCallkeepServiceStatus(
-      lifecycleEvent: result[0]! as PCallkeepLifecycleEvent,
-    );
+    return PCallkeepServiceStatus(lifecycleEvent: result[0]! as PCallkeepLifecycleEvent);
   }
 
   @override
@@ -887,31 +800,23 @@ class PCallkeepServiceStatus {
 }
 
 class PCallkeepDisconnectCause {
-  PCallkeepDisconnectCause({
-    required this.type,
-    this.reason,
-  });
+  PCallkeepDisconnectCause({required this.type, this.reason});
 
   PCallkeepDisconnectCauseType type;
 
   String? reason;
 
   List<Object?> _toList() {
-    return <Object?>[
-      type,
-      reason,
-    ];
+    return <Object?>[type, reason];
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static PCallkeepDisconnectCause decode(Object result) {
     result as List<Object?>;
-    return PCallkeepDisconnectCause(
-      type: result[0]! as PCallkeepDisconnectCauseType,
-      reason: result[1] as String?,
-    );
+    return PCallkeepDisconnectCause(type: result[0]! as PCallkeepDisconnectCauseType, reason: result[1] as String?);
   }
 
   @override
@@ -937,11 +842,7 @@ class PCallkeepDisconnectCause {
 }
 
 class PCallkeepConnection {
-  PCallkeepConnection({
-    required this.callId,
-    required this.state,
-    required this.disconnectCause,
-  });
+  PCallkeepConnection({required this.callId, required this.state, required this.disconnectCause});
 
   String callId;
 
@@ -950,15 +851,12 @@ class PCallkeepConnection {
   PCallkeepDisconnectCause disconnectCause;
 
   List<Object?> _toList() {
-    return <Object?>[
-      callId,
-      state,
-      disconnectCause,
-    ];
+    return <Object?>[callId, state, disconnectCause];
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static PCallkeepConnection decode(Object result) {
     result as List<Object?>;
@@ -978,7 +876,9 @@ class PCallkeepConnection {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(callId, other.callId) && _deepEquals(state, other.state) && _deepEquals(disconnectCause, other.disconnectCause);
+    return _deepEquals(callId, other.callId) &&
+        _deepEquals(state, other.state) &&
+        _deepEquals(disconnectCause, other.disconnectCause);
   }
 
   @override
@@ -991,7 +891,6 @@ class PCallkeepConnection {
   }
 }
 
-
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
   @override
@@ -999,83 +898,86 @@ class _PigeonCodec extends StandardMessageCodec {
     if (value is int) {
       buffer.putUint8(4);
       buffer.putInt64(value);
-    }    else if (value is PCallkeepPermission) {
+    } else if (value is PCallkeepPermission) {
       buffer.putUint8(129);
       writeValue(buffer, value.index);
-    }    else if (value is PSpecialPermissionStatusTypeEnum) {
+    } else if (value is PSpecialPermissionStatusTypeEnum) {
       buffer.putUint8(130);
       writeValue(buffer, value.index);
-    }    else if (value is PCallkeepAndroidBatteryMode) {
+    } else if (value is PCallkeepAndroidBatteryMode) {
       buffer.putUint8(131);
       writeValue(buffer, value.index);
-    }    else if (value is PCallkeepAndroidCallDeliveryMode) {
+    } else if (value is PCallkeepAndroidCallDeliveryMode) {
       buffer.putUint8(132);
       writeValue(buffer, value.index);
-    }    else if (value is PHandleTypeEnum) {
+    } else if (value is PHandleTypeEnum) {
       buffer.putUint8(133);
       writeValue(buffer, value.index);
-    }    else if (value is PCallInfoConsts) {
+    } else if (value is PCallInfoConsts) {
       buffer.putUint8(134);
       writeValue(buffer, value.index);
-    }    else if (value is PEndCallReasonEnum) {
+    } else if (value is PEndCallReasonEnum) {
       buffer.putUint8(135);
       writeValue(buffer, value.index);
-    }    else if (value is PAudioDeviceType) {
+    } else if (value is PAudioDeviceType) {
       buffer.putUint8(136);
       writeValue(buffer, value.index);
-    }    else if (value is PIncomingCallErrorEnum) {
+    } else if (value is PIncomingCallErrorEnum) {
       buffer.putUint8(137);
       writeValue(buffer, value.index);
-    }    else if (value is PCallRequestErrorEnum) {
+    } else if (value is PCallRequestErrorEnum) {
       buffer.putUint8(138);
       writeValue(buffer, value.index);
-    }    else if (value is PCallkeepLifecycleEvent) {
+    } else if (value is PCallkeepLifecycleEvent) {
       buffer.putUint8(139);
       writeValue(buffer, value.index);
-    }    else if (value is PCallkeepConnectionState) {
+    } else if (value is PCallkeepConnectionState) {
       buffer.putUint8(140);
       writeValue(buffer, value.index);
-    }    else if (value is PCallkeepDisconnectCauseType) {
+    } else if (value is PCallkeepDisconnectCauseType) {
       buffer.putUint8(141);
       writeValue(buffer, value.index);
-    }    else if (value is PIOSOptions) {
+    } else if (value is PCallkeepMicrophoneServiceStatus) {
       buffer.putUint8(142);
-      writeValue(buffer, value.encode());
-    }    else if (value is PAndroidOptions) {
+      writeValue(buffer, value.index);
+    } else if (value is PIOSOptions) {
       buffer.putUint8(143);
       writeValue(buffer, value.encode());
-    }    else if (value is POptions) {
+    } else if (value is PAndroidOptions) {
       buffer.putUint8(144);
       writeValue(buffer, value.encode());
-    }    else if (value is PAudioDevice) {
+    } else if (value is POptions) {
       buffer.putUint8(145);
       writeValue(buffer, value.encode());
-    }    else if (value is PPermissionResult) {
+    } else if (value is PAudioDevice) {
       buffer.putUint8(146);
       writeValue(buffer, value.encode());
-    }    else if (value is PHandle) {
+    } else if (value is PPermissionResult) {
       buffer.putUint8(147);
       writeValue(buffer, value.encode());
-    }    else if (value is PEndCallReason) {
+    } else if (value is PHandle) {
       buffer.putUint8(148);
       writeValue(buffer, value.encode());
-    }    else if (value is PIncomingCallError) {
+    } else if (value is PEndCallReason) {
       buffer.putUint8(149);
       writeValue(buffer, value.encode());
-    }    else if (value is PCallRequestError) {
+    } else if (value is PIncomingCallError) {
       buffer.putUint8(150);
       writeValue(buffer, value.encode());
-    }    else if (value is PCallkeepIncomingCallData) {
+    } else if (value is PCallRequestError) {
       buffer.putUint8(151);
       writeValue(buffer, value.encode());
-    }    else if (value is PCallkeepServiceStatus) {
+    } else if (value is PCallkeepIncomingCallData) {
       buffer.putUint8(152);
       writeValue(buffer, value.encode());
-    }    else if (value is PCallkeepDisconnectCause) {
+    } else if (value is PCallkeepServiceStatus) {
       buffer.putUint8(153);
       writeValue(buffer, value.encode());
-    }    else if (value is PCallkeepConnection) {
+    } else if (value is PCallkeepDisconnectCause) {
       buffer.putUint8(154);
+      writeValue(buffer, value.encode());
+    } else if (value is PCallkeepConnection) {
+      buffer.putUint8(155);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -1125,30 +1027,33 @@ class _PigeonCodec extends StandardMessageCodec {
         final value = readValue(buffer) as int?;
         return value == null ? null : PCallkeepDisconnectCauseType.values[value];
       case 142:
-        return PIOSOptions.decode(readValue(buffer)!);
+        final value = readValue(buffer) as int?;
+        return value == null ? null : PCallkeepMicrophoneServiceStatus.values[value];
       case 143:
-        return PAndroidOptions.decode(readValue(buffer)!);
+        return PIOSOptions.decode(readValue(buffer)!);
       case 144:
-        return POptions.decode(readValue(buffer)!);
+        return PAndroidOptions.decode(readValue(buffer)!);
       case 145:
-        return PAudioDevice.decode(readValue(buffer)!);
+        return POptions.decode(readValue(buffer)!);
       case 146:
-        return PPermissionResult.decode(readValue(buffer)!);
+        return PAudioDevice.decode(readValue(buffer)!);
       case 147:
-        return PHandle.decode(readValue(buffer)!);
+        return PPermissionResult.decode(readValue(buffer)!);
       case 148:
-        return PEndCallReason.decode(readValue(buffer)!);
+        return PHandle.decode(readValue(buffer)!);
       case 149:
-        return PIncomingCallError.decode(readValue(buffer)!);
+        return PEndCallReason.decode(readValue(buffer)!);
       case 150:
-        return PCallRequestError.decode(readValue(buffer)!);
+        return PIncomingCallError.decode(readValue(buffer)!);
       case 151:
-        return PCallkeepIncomingCallData.decode(readValue(buffer)!);
+        return PCallRequestError.decode(readValue(buffer)!);
       case 152:
-        return PCallkeepServiceStatus.decode(readValue(buffer)!);
+        return PCallkeepIncomingCallData.decode(readValue(buffer)!);
       case 153:
-        return PCallkeepDisconnectCause.decode(readValue(buffer)!);
+        return PCallkeepServiceStatus.decode(readValue(buffer)!);
       case 154:
+        return PCallkeepDisconnectCause.decode(readValue(buffer)!);
+      case 155:
         return PCallkeepConnection.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
@@ -1160,49 +1065,63 @@ class PHostBackgroundPushNotificationIsolateBootstrapApi {
   /// Constructor for [PHostBackgroundPushNotificationIsolateBootstrapApi]. The [binaryMessenger] named argument is
   /// available for dependency injection. If it is left null, the default
   /// BinaryMessenger will be used which routes to the host platform.
-  PHostBackgroundPushNotificationIsolateBootstrapApi({BinaryMessenger? binaryMessenger, String messageChannelSuffix = ''})
-      : pigeonVar_binaryMessenger = binaryMessenger,
-        pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
+  PHostBackgroundPushNotificationIsolateBootstrapApi({
+    BinaryMessenger? binaryMessenger,
+    String messageChannelSuffix = '',
+  }) : pigeonVar_binaryMessenger = binaryMessenger,
+       pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
   final BinaryMessenger? pigeonVar_binaryMessenger;
 
   static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
 
   final String pigeonVar_messageChannelSuffix;
 
-  Future<void> initializePushNotificationCallback({required int callbackDispatcher, required int onNotificationSync}) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.webtrit_callkeep_android.PHostBackgroundPushNotificationIsolateBootstrapApi.initializePushNotificationCallback$pigeonVar_messageChannelSuffix';
+  Future<void> initializePushNotificationCallback({
+    required int callbackDispatcher,
+    required int onNotificationSync,
+  }) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.webtrit_callkeep_android.PHostBackgroundPushNotificationIsolateBootstrapApi.initializePushNotificationCallback$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[callbackDispatcher, onNotificationSync]);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[
+      callbackDispatcher,
+      onNotificationSync,
+    ]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
-    _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
   }
 
-  Future<PIncomingCallError?> reportNewIncomingCall(String callId, PHandle handle, String? displayName, bool hasVideo) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.webtrit_callkeep_android.PHostBackgroundPushNotificationIsolateBootstrapApi.reportNewIncomingCall$pigeonVar_messageChannelSuffix';
+  Future<PIncomingCallError?> reportNewIncomingCall(
+    String callId,
+    PHandle handle,
+    String? displayName,
+    bool hasVideo,
+  ) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.webtrit_callkeep_android.PHostBackgroundPushNotificationIsolateBootstrapApi.reportNewIncomingCall$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[callId, handle, displayName, hasVideo]);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[
+      callId,
+      handle,
+      displayName,
+      hasVideo,
+    ]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
     return pigeonVar_replyValue as PIncomingCallError?;
   }
 }
@@ -1212,8 +1131,8 @@ class PHostBackgroundPushNotificationIsolateApi {
   /// available for dependency injection. If it is left null, the default
   /// BinaryMessenger will be used which routes to the host platform.
   PHostBackgroundPushNotificationIsolateApi({BinaryMessenger? binaryMessenger, String messageChannelSuffix = ''})
-      : pigeonVar_binaryMessenger = binaryMessenger,
-        pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
+    : pigeonVar_binaryMessenger = binaryMessenger,
+      pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
   final BinaryMessenger? pigeonVar_binaryMessenger;
 
   static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
@@ -1221,7 +1140,8 @@ class PHostBackgroundPushNotificationIsolateApi {
   final String pigeonVar_messageChannelSuffix;
 
   Future<void> endCall(String callId) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.webtrit_callkeep_android.PHostBackgroundPushNotificationIsolateApi.endCall$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.webtrit_callkeep_android.PHostBackgroundPushNotificationIsolateApi.endCall$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -1230,16 +1150,12 @@ class PHostBackgroundPushNotificationIsolateApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[callId]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
-    _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
   }
 
   Future<void> endAllCalls() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.webtrit_callkeep_android.PHostBackgroundPushNotificationIsolateApi.endAllCalls$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.webtrit_callkeep_android.PHostBackgroundPushNotificationIsolateApi.endAllCalls$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -1248,19 +1164,15 @@ class PHostBackgroundPushNotificationIsolateApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
-    _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
   }
 
   /// Terminates the PhoneConnection and stops IncomingCallService.
   /// Called when the push isolate is done with an unanswered call
   /// (missed, declined, server hangup, signaling error).
   Future<void> releaseCall(String callId) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.webtrit_callkeep_android.PHostBackgroundPushNotificationIsolateApi.releaseCall$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.webtrit_callkeep_android.PHostBackgroundPushNotificationIsolateApi.releaseCall$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -1269,12 +1181,7 @@ class PHostBackgroundPushNotificationIsolateApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[callId]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
-    _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
   }
 
   /// Stops IncomingCallService without touching the PhoneConnection.
@@ -1282,7 +1189,8 @@ class PHostBackgroundPushNotificationIsolateApi {
   /// to the Activity. The PhoneConnection must stay alive so the
   /// Activity can adopt it via CALL_ID_ALREADY_EXISTS_AND_ANSWERED.
   Future<void> handoffCall(String callId) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.webtrit_callkeep_android.PHostBackgroundPushNotificationIsolateApi.handoffCall$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.webtrit_callkeep_android.PHostBackgroundPushNotificationIsolateApi.handoffCall$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -1291,12 +1199,7 @@ class PHostBackgroundPushNotificationIsolateApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[callId]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
-    _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
   }
 }
 
@@ -1305,8 +1208,8 @@ class PHostPermissionsApi {
   /// available for dependency injection. If it is left null, the default
   /// BinaryMessenger will be used which routes to the host platform.
   PHostPermissionsApi({BinaryMessenger? binaryMessenger, String messageChannelSuffix = ''})
-      : pigeonVar_binaryMessenger = binaryMessenger,
-        pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
+    : pigeonVar_binaryMessenger = binaryMessenger,
+      pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
   final BinaryMessenger? pigeonVar_binaryMessenger;
 
   static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
@@ -1314,7 +1217,8 @@ class PHostPermissionsApi {
   final String pigeonVar_messageChannelSuffix;
 
   Future<PSpecialPermissionStatusTypeEnum> getFullScreenIntentPermissionStatus() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.webtrit_callkeep_android.PHostPermissionsApi.getFullScreenIntentPermissionStatus$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.webtrit_callkeep_android.PHostPermissionsApi.getFullScreenIntentPermissionStatus$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -1324,16 +1228,16 @@ class PHostPermissionsApi {
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: false,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
     return pigeonVar_replyValue! as PSpecialPermissionStatusTypeEnum;
   }
 
   Future<void> openFullScreenIntentSettings() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.webtrit_callkeep_android.PHostPermissionsApi.openFullScreenIntentSettings$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.webtrit_callkeep_android.PHostPermissionsApi.openFullScreenIntentSettings$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -1342,12 +1246,7 @@ class PHostPermissionsApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
-    _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
   }
 
   /// Status of the OEM "display pop-up windows while running in background"
@@ -1355,7 +1254,8 @@ class PHostPermissionsApi {
   /// showing the incoming-call Activity over the lock screen. Best-effort:
   /// reports granted on devices where the capability does not apply.
   Future<PSpecialPermissionStatusTypeEnum> getBackgroundActivityStartPermissionStatus() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.webtrit_callkeep_android.PHostPermissionsApi.getBackgroundActivityStartPermissionStatus$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.webtrit_callkeep_android.PHostPermissionsApi.getBackgroundActivityStartPermissionStatus$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -1365,18 +1265,18 @@ class PHostPermissionsApi {
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: false,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
     return pigeonVar_replyValue! as PSpecialPermissionStatusTypeEnum;
   }
 
   /// Opens the OEM permissions screen that hosts the "display pop-up windows
   /// while running in background" toggle, with a fallback to app settings.
   Future<void> openBackgroundActivityStartSettings() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.webtrit_callkeep_android.PHostPermissionsApi.openBackgroundActivityStartSettings$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.webtrit_callkeep_android.PHostPermissionsApi.openBackgroundActivityStartSettings$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -1385,12 +1285,7 @@ class PHostPermissionsApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
-    _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
   }
 
   /// Status of the OEM "display pop-up windows while running in background"
@@ -1398,7 +1293,8 @@ class PHostPermissionsApi {
   /// incoming-call Activity over the lock screen. Best-effort: reports
   /// granted on devices where the capability does not apply.
   Future<PSpecialPermissionStatusTypeEnum> getShowWhenLockedPermissionStatus() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.webtrit_callkeep_android.PHostPermissionsApi.getShowWhenLockedPermissionStatus$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.webtrit_callkeep_android.PHostPermissionsApi.getShowWhenLockedPermissionStatus$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -1408,18 +1304,18 @@ class PHostPermissionsApi {
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: false,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
     return pigeonVar_replyValue! as PSpecialPermissionStatusTypeEnum;
   }
 
   /// Opens the OEM permissions screen that hosts the "show on lock screen"
   /// toggle, with a fallback to app settings.
   Future<void> openShowWhenLockedSettings() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.webtrit_callkeep_android.PHostPermissionsApi.openShowWhenLockedSettings$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.webtrit_callkeep_android.PHostPermissionsApi.openShowWhenLockedSettings$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -1428,16 +1324,12 @@ class PHostPermissionsApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
-    _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
   }
 
   Future<void> openSettings() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.webtrit_callkeep_android.PHostPermissionsApi.openSettings$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.webtrit_callkeep_android.PHostPermissionsApi.openSettings$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -1446,16 +1338,12 @@ class PHostPermissionsApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
-    _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
   }
 
   Future<PCallkeepAndroidBatteryMode> getBatteryMode() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.webtrit_callkeep_android.PHostPermissionsApi.getBatteryMode$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.webtrit_callkeep_android.PHostPermissionsApi.getBatteryMode$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -1465,18 +1353,18 @@ class PHostPermissionsApi {
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: false,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
     return pigeonVar_replyValue! as PCallkeepAndroidBatteryMode;
   }
 
   /// How incoming calls are delivered: Telecom `ConnectionService` vs the
   /// limited standalone foreground service (device without `android.software.telecom`).
   Future<PCallkeepAndroidCallDeliveryMode> getCallDeliveryMode() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.webtrit_callkeep_android.PHostPermissionsApi.getCallDeliveryMode$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.webtrit_callkeep_android.PHostPermissionsApi.getCallDeliveryMode$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -1486,16 +1374,16 @@ class PHostPermissionsApi {
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: false,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
     return pigeonVar_replyValue! as PCallkeepAndroidCallDeliveryMode;
   }
 
   Future<List<PPermissionResult>> requestPermissions(List<PCallkeepPermission> permissions) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.webtrit_callkeep_android.PHostPermissionsApi.requestPermissions$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.webtrit_callkeep_android.PHostPermissionsApi.requestPermissions$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -1505,16 +1393,16 @@ class PHostPermissionsApi {
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: false,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
     return (pigeonVar_replyValue! as List<Object?>).cast<PPermissionResult>();
   }
 
   Future<List<PPermissionResult>> checkPermissionsStatus(List<PCallkeepPermission> permissions) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.webtrit_callkeep_android.PHostPermissionsApi.checkPermissionsStatus$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.webtrit_callkeep_android.PHostPermissionsApi.checkPermissionsStatus$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -1524,11 +1412,10 @@ class PHostPermissionsApi {
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: false,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
     return (pigeonVar_replyValue! as List<Object?>).cast<PPermissionResult>();
   }
 }
@@ -1538,8 +1425,8 @@ class PHostDiagnosticsApi {
   /// available for dependency injection. If it is left null, the default
   /// BinaryMessenger will be used which routes to the host platform.
   PHostDiagnosticsApi({BinaryMessenger? binaryMessenger, String messageChannelSuffix = ''})
-      : pigeonVar_binaryMessenger = binaryMessenger,
-        pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
+    : pigeonVar_binaryMessenger = binaryMessenger,
+      pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
   final BinaryMessenger? pigeonVar_binaryMessenger;
 
   static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
@@ -1547,7 +1434,8 @@ class PHostDiagnosticsApi {
   final String pigeonVar_messageChannelSuffix;
 
   Future<Map<String, Object?>> getDiagnosticReport() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.webtrit_callkeep_android.PHostDiagnosticsApi.getDiagnosticReport$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.webtrit_callkeep_android.PHostDiagnosticsApi.getDiagnosticReport$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -1557,11 +1445,10 @@ class PHostDiagnosticsApi {
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: false,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
     return (pigeonVar_replyValue! as Map<Object?, Object?>).cast<String, Object?>();
   }
 }
@@ -1571,8 +1458,8 @@ class PHostSoundApi {
   /// available for dependency injection. If it is left null, the default
   /// BinaryMessenger will be used which routes to the host platform.
   PHostSoundApi({BinaryMessenger? binaryMessenger, String messageChannelSuffix = ''})
-      : pigeonVar_binaryMessenger = binaryMessenger,
-        pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
+    : pigeonVar_binaryMessenger = binaryMessenger,
+      pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
   final BinaryMessenger? pigeonVar_binaryMessenger;
 
   static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
@@ -1580,7 +1467,8 @@ class PHostSoundApi {
   final String pigeonVar_messageChannelSuffix;
 
   Future<void> playRingbackSound() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.webtrit_callkeep_android.PHostSoundApi.playRingbackSound$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.webtrit_callkeep_android.PHostSoundApi.playRingbackSound$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -1589,16 +1477,12 @@ class PHostSoundApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
-    _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
   }
 
   Future<void> stopRingbackSound() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.webtrit_callkeep_android.PHostSoundApi.stopRingbackSound$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.webtrit_callkeep_android.PHostSoundApi.stopRingbackSound$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -1607,30 +1491,35 @@ class PHostSoundApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
-    _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
   }
 }
 
 abstract class PDelegateBackgroundRegisterFlutterApi {
   static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
 
-  Future<void> onWakeUpBackgroundHandler(int userCallbackHandle, PCallkeepServiceStatus status, PCallkeepIncomingCallData? callData);
+  Future<void> onWakeUpBackgroundHandler(
+    int userCallbackHandle,
+    PCallkeepServiceStatus status,
+    PCallkeepIncomingCallData? callData,
+  );
 
   Future<void> onApplicationStatusChanged(int applicationStatusCallbackHandle, PCallkeepServiceStatus status);
 
   Future<void> onNotificationSync(int pushNotificationSyncStatusHandle, PCallkeepIncomingCallData? callData);
 
-  static void setUp(PDelegateBackgroundRegisterFlutterApi? api, {BinaryMessenger? binaryMessenger, String messageChannelSuffix = '',}) {
+  static void setUp(
+    PDelegateBackgroundRegisterFlutterApi? api, {
+    BinaryMessenger? binaryMessenger,
+    String messageChannelSuffix = '',
+  }) {
     messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
     {
       final pigeonVar_channel = BasicMessageChannel<Object?>(
-          'dev.flutter.pigeon.webtrit_callkeep_android.PDelegateBackgroundRegisterFlutterApi.onWakeUpBackgroundHandler$messageChannelSuffix', pigeonChannelCodec,
-          binaryMessenger: binaryMessenger);
+        'dev.flutter.pigeon.webtrit_callkeep_android.PDelegateBackgroundRegisterFlutterApi.onWakeUpBackgroundHandler$messageChannelSuffix',
+        pigeonChannelCodec,
+        binaryMessenger: binaryMessenger,
+      );
       if (api == null) {
         pigeonVar_channel.setMessageHandler(null);
       } else {
@@ -1644,16 +1533,20 @@ abstract class PDelegateBackgroundRegisterFlutterApi {
             return wrapResponse(empty: true);
           } on PlatformException catch (e) {
             return wrapResponse(error: e);
-          }          catch (e) {
-            return wrapResponse(error: PlatformException(code: 'error', message: e.toString()));
+          } catch (e) {
+            return wrapResponse(
+              error: PlatformException(code: 'error', message: e.toString()),
+            );
           }
         });
       }
     }
     {
       final pigeonVar_channel = BasicMessageChannel<Object?>(
-          'dev.flutter.pigeon.webtrit_callkeep_android.PDelegateBackgroundRegisterFlutterApi.onApplicationStatusChanged$messageChannelSuffix', pigeonChannelCodec,
-          binaryMessenger: binaryMessenger);
+        'dev.flutter.pigeon.webtrit_callkeep_android.PDelegateBackgroundRegisterFlutterApi.onApplicationStatusChanged$messageChannelSuffix',
+        pigeonChannelCodec,
+        binaryMessenger: binaryMessenger,
+      );
       if (api == null) {
         pigeonVar_channel.setMessageHandler(null);
       } else {
@@ -1666,16 +1559,20 @@ abstract class PDelegateBackgroundRegisterFlutterApi {
             return wrapResponse(empty: true);
           } on PlatformException catch (e) {
             return wrapResponse(error: e);
-          }          catch (e) {
-            return wrapResponse(error: PlatformException(code: 'error', message: e.toString()));
+          } catch (e) {
+            return wrapResponse(
+              error: PlatformException(code: 'error', message: e.toString()),
+            );
           }
         });
       }
     }
     {
       final pigeonVar_channel = BasicMessageChannel<Object?>(
-          'dev.flutter.pigeon.webtrit_callkeep_android.PDelegateBackgroundRegisterFlutterApi.onNotificationSync$messageChannelSuffix', pigeonChannelCodec,
-          binaryMessenger: binaryMessenger);
+        'dev.flutter.pigeon.webtrit_callkeep_android.PDelegateBackgroundRegisterFlutterApi.onNotificationSync$messageChannelSuffix',
+        pigeonChannelCodec,
+        binaryMessenger: binaryMessenger,
+      );
       if (api == null) {
         pigeonVar_channel.setMessageHandler(null);
       } else {
@@ -1688,8 +1585,10 @@ abstract class PDelegateBackgroundRegisterFlutterApi {
             return wrapResponse(empty: true);
           } on PlatformException catch (e) {
             return wrapResponse(error: e);
-          }          catch (e) {
-            return wrapResponse(error: PlatformException(code: 'error', message: e.toString()));
+          } catch (e) {
+            return wrapResponse(
+              error: PlatformException(code: 'error', message: e.toString()),
+            );
           }
         });
       }
@@ -1702,8 +1601,8 @@ class PHostApi {
   /// available for dependency injection. If it is left null, the default
   /// BinaryMessenger will be used which routes to the host platform.
   PHostApi({BinaryMessenger? binaryMessenger, String messageChannelSuffix = ''})
-      : pigeonVar_binaryMessenger = binaryMessenger,
-        pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
+    : pigeonVar_binaryMessenger = binaryMessenger,
+      pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
   final BinaryMessenger? pigeonVar_binaryMessenger;
 
   static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
@@ -1711,7 +1610,8 @@ class PHostApi {
   final String pigeonVar_messageChannelSuffix;
 
   Future<bool> isSetUp() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.webtrit_callkeep_android.PHostApi.isSetUp$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.webtrit_callkeep_android.PHostApi.isSetUp$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -1721,16 +1621,16 @@ class PHostApi {
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: false,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
     return pigeonVar_replyValue! as bool;
   }
 
   Future<void> setUp(POptions options) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.webtrit_callkeep_android.PHostApi.setUp$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.webtrit_callkeep_android.PHostApi.setUp$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -1739,16 +1639,12 @@ class PHostApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[options]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
-    _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
   }
 
   Future<void> tearDown() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.webtrit_callkeep_android.PHostApi.tearDown$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.webtrit_callkeep_android.PHostApi.tearDown$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -1757,35 +1653,41 @@ class PHostApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
-    _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
   }
 
-  Future<PIncomingCallError?> reportNewIncomingCall(String callId, PHandle handle, String? displayName, bool hasVideo) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.webtrit_callkeep_android.PHostApi.reportNewIncomingCall$pigeonVar_messageChannelSuffix';
+  Future<PIncomingCallError?> reportNewIncomingCall(
+    String callId,
+    PHandle handle,
+    String? displayName,
+    bool hasVideo,
+  ) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.webtrit_callkeep_android.PHostApi.reportNewIncomingCall$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[callId, handle, displayName, hasVideo]);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[
+      callId,
+      handle,
+      displayName,
+      hasVideo,
+    ]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
     return pigeonVar_replyValue as PIncomingCallError?;
   }
 
   Future<void> reportConnectingOutgoingCall(String callId) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.webtrit_callkeep_android.PHostApi.reportConnectingOutgoingCall$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.webtrit_callkeep_android.PHostApi.reportConnectingOutgoingCall$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -1794,16 +1696,12 @@ class PHostApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[callId]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
-    _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
   }
 
   Future<void> reportConnectedOutgoingCall(String callId) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.webtrit_callkeep_android.PHostApi.reportConnectedOutgoingCall$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.webtrit_callkeep_android.PHostApi.reportConnectedOutgoingCall$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -1812,34 +1710,38 @@ class PHostApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[callId]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
-    _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
   }
 
-  Future<void> reportUpdateCall(String callId, PHandle? handle, String? displayName, bool? hasVideo, bool? proximityEnabled) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.webtrit_callkeep_android.PHostApi.reportUpdateCall$pigeonVar_messageChannelSuffix';
+  Future<void> reportUpdateCall(
+    String callId,
+    PHandle? handle,
+    String? displayName,
+    bool? hasVideo,
+    bool? proximityEnabled,
+  ) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.webtrit_callkeep_android.PHostApi.reportUpdateCall$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[callId, handle, displayName, hasVideo, proximityEnabled]);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[
+      callId,
+      handle,
+      displayName,
+      hasVideo,
+      proximityEnabled,
+    ]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
-    _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
   }
 
   Future<void> reportEndCall(String callId, String displayName, PEndCallReason reason) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.webtrit_callkeep_android.PHostApi.reportEndCall$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.webtrit_callkeep_android.PHostApi.reportEndCall$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -1848,35 +1750,43 @@ class PHostApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[callId, displayName, reason]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
-    _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
   }
 
-  Future<PCallRequestError?> startCall(String callId, PHandle handle, String? displayNameOrContactIdentifier, bool video, bool proximityEnabled) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.webtrit_callkeep_android.PHostApi.startCall$pigeonVar_messageChannelSuffix';
+  Future<PCallRequestError?> startCall(
+    String callId,
+    PHandle handle,
+    String? displayNameOrContactIdentifier,
+    bool video,
+    bool proximityEnabled,
+  ) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.webtrit_callkeep_android.PHostApi.startCall$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[callId, handle, displayNameOrContactIdentifier, video, proximityEnabled]);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[
+      callId,
+      handle,
+      displayNameOrContactIdentifier,
+      video,
+      proximityEnabled,
+    ]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
     return pigeonVar_replyValue as PCallRequestError?;
   }
 
   Future<PCallRequestError?> answerCall(String callId) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.webtrit_callkeep_android.PHostApi.answerCall$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.webtrit_callkeep_android.PHostApi.answerCall$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -1886,16 +1796,16 @@ class PHostApi {
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
     return pigeonVar_replyValue as PCallRequestError?;
   }
 
   Future<PCallRequestError?> endCall(String callId) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.webtrit_callkeep_android.PHostApi.endCall$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.webtrit_callkeep_android.PHostApi.endCall$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -1905,16 +1815,16 @@ class PHostApi {
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
     return pigeonVar_replyValue as PCallRequestError?;
   }
 
   Future<PCallRequestError?> setHeld(String callId, bool onHold) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.webtrit_callkeep_android.PHostApi.setHeld$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.webtrit_callkeep_android.PHostApi.setHeld$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -1924,16 +1834,16 @@ class PHostApi {
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
     return pigeonVar_replyValue as PCallRequestError?;
   }
 
   Future<PCallRequestError?> setMuted(String callId, bool muted) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.webtrit_callkeep_android.PHostApi.setMuted$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.webtrit_callkeep_android.PHostApi.setMuted$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -1943,16 +1853,16 @@ class PHostApi {
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
     return pigeonVar_replyValue as PCallRequestError?;
   }
 
   Future<PCallRequestError?> setSpeaker(String callId, bool enabled) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.webtrit_callkeep_android.PHostApi.setSpeaker$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.webtrit_callkeep_android.PHostApi.setSpeaker$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -1962,16 +1872,16 @@ class PHostApi {
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
     return pigeonVar_replyValue as PCallRequestError?;
   }
 
   Future<PCallRequestError?> setAudioDevice(String callId, PAudioDevice device) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.webtrit_callkeep_android.PHostApi.setAudioDevice$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.webtrit_callkeep_android.PHostApi.setAudioDevice$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -1981,16 +1891,16 @@ class PHostApi {
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
     return pigeonVar_replyValue as PCallRequestError?;
   }
 
   Future<PCallRequestError?> sendDTMF(String callId, String key) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.webtrit_callkeep_android.PHostApi.sendDTMF$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.webtrit_callkeep_android.PHostApi.sendDTMF$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -2000,16 +1910,16 @@ class PHostApi {
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
     return pigeonVar_replyValue as PCallRequestError?;
   }
 
   Future<void> onDelegateSet() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.webtrit_callkeep_android.PHostApi.onDelegateSet$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.webtrit_callkeep_android.PHostApi.onDelegateSet$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -2018,30 +1928,12 @@ class PHostApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
-    _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
   }
-}
 
-class PHostConnectionsApi {
-  /// Constructor for [PHostConnectionsApi]. The [binaryMessenger] named argument is
-  /// available for dependency injection. If it is left null, the default
-  /// BinaryMessenger will be used which routes to the host platform.
-  PHostConnectionsApi({BinaryMessenger? binaryMessenger, String messageChannelSuffix = ''})
-      : pigeonVar_binaryMessenger = binaryMessenger,
-        pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
-  final BinaryMessenger? pigeonVar_binaryMessenger;
-
-  static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
-
-  final String pigeonVar_messageChannelSuffix;
-
-  Future<PCallkeepConnection?> getConnection(String callId) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.webtrit_callkeep_android.PHostConnectionsApi.getConnection$pigeonVar_messageChannelSuffix';
+  Future<PCallkeepMicrophoneServiceStatus?> retryMicrophoneService(String callId) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.webtrit_callkeep_android.PHostApi.retryMicrophoneService$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -2051,16 +1943,49 @@ class PHostConnectionsApi {
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+    return pigeonVar_replyValue as PCallkeepMicrophoneServiceStatus?;
+  }
+}
+
+class PHostConnectionsApi {
+  /// Constructor for [PHostConnectionsApi]. The [binaryMessenger] named argument is
+  /// available for dependency injection. If it is left null, the default
+  /// BinaryMessenger will be used which routes to the host platform.
+  PHostConnectionsApi({BinaryMessenger? binaryMessenger, String messageChannelSuffix = ''})
+    : pigeonVar_binaryMessenger = binaryMessenger,
+      pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
+  final BinaryMessenger? pigeonVar_binaryMessenger;
+
+  static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
+
+  final String pigeonVar_messageChannelSuffix;
+
+  Future<PCallkeepConnection?> getConnection(String callId) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.webtrit_callkeep_android.PHostConnectionsApi.getConnection$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[callId]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
     return pigeonVar_replyValue as PCallkeepConnection?;
   }
 
   Future<List<PCallkeepConnection>> getConnections() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.webtrit_callkeep_android.PHostConnectionsApi.getConnections$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.webtrit_callkeep_android.PHostConnectionsApi.getConnections$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -2070,16 +1995,16 @@ class PHostConnectionsApi {
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: false,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
     return (pigeonVar_replyValue! as List<Object?>).cast<PCallkeepConnection>();
   }
 
   Future<void> cleanConnections() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.webtrit_callkeep_android.PHostConnectionsApi.cleanConnections$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.webtrit_callkeep_android.PHostConnectionsApi.cleanConnections$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -2088,12 +2013,7 @@ class PHostConnectionsApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
-    _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
   }
 }
 
@@ -2122,12 +2042,16 @@ abstract class PDelegateFlutterApi {
 
   void didDeactivateAudioSession();
 
-  static void setUp(PDelegateFlutterApi? api, {BinaryMessenger? binaryMessenger, String messageChannelSuffix = '',}) {
+  void didChangeMicrophoneServiceStatus(String callId, PCallkeepMicrophoneServiceStatus status);
+
+  static void setUp(PDelegateFlutterApi? api, {BinaryMessenger? binaryMessenger, String messageChannelSuffix = ''}) {
     messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
     {
       final pigeonVar_channel = BasicMessageChannel<Object?>(
-          'dev.flutter.pigeon.webtrit_callkeep_android.PDelegateFlutterApi.didPushIncomingCall$messageChannelSuffix', pigeonChannelCodec,
-          binaryMessenger: binaryMessenger);
+        'dev.flutter.pigeon.webtrit_callkeep_android.PDelegateFlutterApi.didPushIncomingCall$messageChannelSuffix',
+        pigeonChannelCodec,
+        binaryMessenger: binaryMessenger,
+      );
       if (api == null) {
         pigeonVar_channel.setMessageHandler(null);
       } else {
@@ -2143,16 +2067,20 @@ abstract class PDelegateFlutterApi {
             return wrapResponse(empty: true);
           } on PlatformException catch (e) {
             return wrapResponse(error: e);
-          }          catch (e) {
-            return wrapResponse(error: PlatformException(code: 'error', message: e.toString()));
+          } catch (e) {
+            return wrapResponse(
+              error: PlatformException(code: 'error', message: e.toString()),
+            );
           }
         });
       }
     }
     {
       final pigeonVar_channel = BasicMessageChannel<Object?>(
-          'dev.flutter.pigeon.webtrit_callkeep_android.PDelegateFlutterApi.performStartCall$messageChannelSuffix', pigeonChannelCodec,
-          binaryMessenger: binaryMessenger);
+        'dev.flutter.pigeon.webtrit_callkeep_android.PDelegateFlutterApi.performStartCall$messageChannelSuffix',
+        pigeonChannelCodec,
+        binaryMessenger: binaryMessenger,
+      );
       if (api == null) {
         pigeonVar_channel.setMessageHandler(null);
       } else {
@@ -2163,20 +2091,29 @@ abstract class PDelegateFlutterApi {
           final String? arg_displayNameOrContactIdentifier = args[2] as String?;
           final bool arg_video = args[3]! as bool;
           try {
-            final bool output = await api.performStartCall(arg_callId, arg_handle, arg_displayNameOrContactIdentifier, arg_video);
+            final bool output = await api.performStartCall(
+              arg_callId,
+              arg_handle,
+              arg_displayNameOrContactIdentifier,
+              arg_video,
+            );
             return wrapResponse(result: output);
           } on PlatformException catch (e) {
             return wrapResponse(error: e);
-          }          catch (e) {
-            return wrapResponse(error: PlatformException(code: 'error', message: e.toString()));
+          } catch (e) {
+            return wrapResponse(
+              error: PlatformException(code: 'error', message: e.toString()),
+            );
           }
         });
       }
     }
     {
       final pigeonVar_channel = BasicMessageChannel<Object?>(
-          'dev.flutter.pigeon.webtrit_callkeep_android.PDelegateFlutterApi.performAnswerCall$messageChannelSuffix', pigeonChannelCodec,
-          binaryMessenger: binaryMessenger);
+        'dev.flutter.pigeon.webtrit_callkeep_android.PDelegateFlutterApi.performAnswerCall$messageChannelSuffix',
+        pigeonChannelCodec,
+        binaryMessenger: binaryMessenger,
+      );
       if (api == null) {
         pigeonVar_channel.setMessageHandler(null);
       } else {
@@ -2188,16 +2125,20 @@ abstract class PDelegateFlutterApi {
             return wrapResponse(result: output);
           } on PlatformException catch (e) {
             return wrapResponse(error: e);
-          }          catch (e) {
-            return wrapResponse(error: PlatformException(code: 'error', message: e.toString()));
+          } catch (e) {
+            return wrapResponse(
+              error: PlatformException(code: 'error', message: e.toString()),
+            );
           }
         });
       }
     }
     {
       final pigeonVar_channel = BasicMessageChannel<Object?>(
-          'dev.flutter.pigeon.webtrit_callkeep_android.PDelegateFlutterApi.performEndCall$messageChannelSuffix', pigeonChannelCodec,
-          binaryMessenger: binaryMessenger);
+        'dev.flutter.pigeon.webtrit_callkeep_android.PDelegateFlutterApi.performEndCall$messageChannelSuffix',
+        pigeonChannelCodec,
+        binaryMessenger: binaryMessenger,
+      );
       if (api == null) {
         pigeonVar_channel.setMessageHandler(null);
       } else {
@@ -2209,16 +2150,20 @@ abstract class PDelegateFlutterApi {
             return wrapResponse(result: output);
           } on PlatformException catch (e) {
             return wrapResponse(error: e);
-          }          catch (e) {
-            return wrapResponse(error: PlatformException(code: 'error', message: e.toString()));
+          } catch (e) {
+            return wrapResponse(
+              error: PlatformException(code: 'error', message: e.toString()),
+            );
           }
         });
       }
     }
     {
       final pigeonVar_channel = BasicMessageChannel<Object?>(
-          'dev.flutter.pigeon.webtrit_callkeep_android.PDelegateFlutterApi.performSetHeld$messageChannelSuffix', pigeonChannelCodec,
-          binaryMessenger: binaryMessenger);
+        'dev.flutter.pigeon.webtrit_callkeep_android.PDelegateFlutterApi.performSetHeld$messageChannelSuffix',
+        pigeonChannelCodec,
+        binaryMessenger: binaryMessenger,
+      );
       if (api == null) {
         pigeonVar_channel.setMessageHandler(null);
       } else {
@@ -2231,16 +2176,20 @@ abstract class PDelegateFlutterApi {
             return wrapResponse(result: output);
           } on PlatformException catch (e) {
             return wrapResponse(error: e);
-          }          catch (e) {
-            return wrapResponse(error: PlatformException(code: 'error', message: e.toString()));
+          } catch (e) {
+            return wrapResponse(
+              error: PlatformException(code: 'error', message: e.toString()),
+            );
           }
         });
       }
     }
     {
       final pigeonVar_channel = BasicMessageChannel<Object?>(
-          'dev.flutter.pigeon.webtrit_callkeep_android.PDelegateFlutterApi.performSetMuted$messageChannelSuffix', pigeonChannelCodec,
-          binaryMessenger: binaryMessenger);
+        'dev.flutter.pigeon.webtrit_callkeep_android.PDelegateFlutterApi.performSetMuted$messageChannelSuffix',
+        pigeonChannelCodec,
+        binaryMessenger: binaryMessenger,
+      );
       if (api == null) {
         pigeonVar_channel.setMessageHandler(null);
       } else {
@@ -2253,16 +2202,20 @@ abstract class PDelegateFlutterApi {
             return wrapResponse(result: output);
           } on PlatformException catch (e) {
             return wrapResponse(error: e);
-          }          catch (e) {
-            return wrapResponse(error: PlatformException(code: 'error', message: e.toString()));
+          } catch (e) {
+            return wrapResponse(
+              error: PlatformException(code: 'error', message: e.toString()),
+            );
           }
         });
       }
     }
     {
       final pigeonVar_channel = BasicMessageChannel<Object?>(
-          'dev.flutter.pigeon.webtrit_callkeep_android.PDelegateFlutterApi.performSendDTMF$messageChannelSuffix', pigeonChannelCodec,
-          binaryMessenger: binaryMessenger);
+        'dev.flutter.pigeon.webtrit_callkeep_android.PDelegateFlutterApi.performSendDTMF$messageChannelSuffix',
+        pigeonChannelCodec,
+        binaryMessenger: binaryMessenger,
+      );
       if (api == null) {
         pigeonVar_channel.setMessageHandler(null);
       } else {
@@ -2275,16 +2228,20 @@ abstract class PDelegateFlutterApi {
             return wrapResponse(result: output);
           } on PlatformException catch (e) {
             return wrapResponse(error: e);
-          }          catch (e) {
-            return wrapResponse(error: PlatformException(code: 'error', message: e.toString()));
+          } catch (e) {
+            return wrapResponse(
+              error: PlatformException(code: 'error', message: e.toString()),
+            );
           }
         });
       }
     }
     {
       final pigeonVar_channel = BasicMessageChannel<Object?>(
-          'dev.flutter.pigeon.webtrit_callkeep_android.PDelegateFlutterApi.performAudioDeviceSet$messageChannelSuffix', pigeonChannelCodec,
-          binaryMessenger: binaryMessenger);
+        'dev.flutter.pigeon.webtrit_callkeep_android.PDelegateFlutterApi.performAudioDeviceSet$messageChannelSuffix',
+        pigeonChannelCodec,
+        binaryMessenger: binaryMessenger,
+      );
       if (api == null) {
         pigeonVar_channel.setMessageHandler(null);
       } else {
@@ -2297,16 +2254,20 @@ abstract class PDelegateFlutterApi {
             return wrapResponse(result: output);
           } on PlatformException catch (e) {
             return wrapResponse(error: e);
-          }          catch (e) {
-            return wrapResponse(error: PlatformException(code: 'error', message: e.toString()));
+          } catch (e) {
+            return wrapResponse(
+              error: PlatformException(code: 'error', message: e.toString()),
+            );
           }
         });
       }
     }
     {
       final pigeonVar_channel = BasicMessageChannel<Object?>(
-          'dev.flutter.pigeon.webtrit_callkeep_android.PDelegateFlutterApi.performAudioDevicesUpdate$messageChannelSuffix', pigeonChannelCodec,
-          binaryMessenger: binaryMessenger);
+        'dev.flutter.pigeon.webtrit_callkeep_android.PDelegateFlutterApi.performAudioDevicesUpdate$messageChannelSuffix',
+        pigeonChannelCodec,
+        binaryMessenger: binaryMessenger,
+      );
       if (api == null) {
         pigeonVar_channel.setMessageHandler(null);
       } else {
@@ -2319,16 +2280,20 @@ abstract class PDelegateFlutterApi {
             return wrapResponse(result: output);
           } on PlatformException catch (e) {
             return wrapResponse(error: e);
-          }          catch (e) {
-            return wrapResponse(error: PlatformException(code: 'error', message: e.toString()));
+          } catch (e) {
+            return wrapResponse(
+              error: PlatformException(code: 'error', message: e.toString()),
+            );
           }
         });
       }
     }
     {
       final pigeonVar_channel = BasicMessageChannel<Object?>(
-          'dev.flutter.pigeon.webtrit_callkeep_android.PDelegateFlutterApi.didActivateAudioSession$messageChannelSuffix', pigeonChannelCodec,
-          binaryMessenger: binaryMessenger);
+        'dev.flutter.pigeon.webtrit_callkeep_android.PDelegateFlutterApi.didActivateAudioSession$messageChannelSuffix',
+        pigeonChannelCodec,
+        binaryMessenger: binaryMessenger,
+      );
       if (api == null) {
         pigeonVar_channel.setMessageHandler(null);
       } else {
@@ -2338,16 +2303,20 @@ abstract class PDelegateFlutterApi {
             return wrapResponse(empty: true);
           } on PlatformException catch (e) {
             return wrapResponse(error: e);
-          }          catch (e) {
-            return wrapResponse(error: PlatformException(code: 'error', message: e.toString()));
+          } catch (e) {
+            return wrapResponse(
+              error: PlatformException(code: 'error', message: e.toString()),
+            );
           }
         });
       }
     }
     {
       final pigeonVar_channel = BasicMessageChannel<Object?>(
-          'dev.flutter.pigeon.webtrit_callkeep_android.PDelegateFlutterApi.didDeactivateAudioSession$messageChannelSuffix', pigeonChannelCodec,
-          binaryMessenger: binaryMessenger);
+        'dev.flutter.pigeon.webtrit_callkeep_android.PDelegateFlutterApi.didDeactivateAudioSession$messageChannelSuffix',
+        pigeonChannelCodec,
+        binaryMessenger: binaryMessenger,
+      );
       if (api == null) {
         pigeonVar_channel.setMessageHandler(null);
       } else {
@@ -2357,8 +2326,36 @@ abstract class PDelegateFlutterApi {
             return wrapResponse(empty: true);
           } on PlatformException catch (e) {
             return wrapResponse(error: e);
-          }          catch (e) {
-            return wrapResponse(error: PlatformException(code: 'error', message: e.toString()));
+          } catch (e) {
+            return wrapResponse(
+              error: PlatformException(code: 'error', message: e.toString()),
+            );
+          }
+        });
+      }
+    }
+    {
+      final pigeonVar_channel = BasicMessageChannel<Object?>(
+        'dev.flutter.pigeon.webtrit_callkeep_android.PDelegateFlutterApi.didChangeMicrophoneServiceStatus$messageChannelSuffix',
+        pigeonChannelCodec,
+        binaryMessenger: binaryMessenger,
+      );
+      if (api == null) {
+        pigeonVar_channel.setMessageHandler(null);
+      } else {
+        pigeonVar_channel.setMessageHandler((Object? message) async {
+          final List<Object?> args = message! as List<Object?>;
+          final String arg_callId = args[0]! as String;
+          final PCallkeepMicrophoneServiceStatus arg_status = args[1]! as PCallkeepMicrophoneServiceStatus;
+          try {
+            api.didChangeMicrophoneServiceStatus(arg_callId, arg_status);
+            return wrapResponse(empty: true);
+          } on PlatformException catch (e) {
+            return wrapResponse(error: e);
+          } catch (e) {
+            return wrapResponse(
+              error: PlatformException(code: 'error', message: e.toString()),
+            );
           }
         });
       }
@@ -2373,12 +2370,18 @@ abstract class PDelegateBackgroundServiceFlutterApi {
 
   Future<void> performEndCall(String callId);
 
-  static void setUp(PDelegateBackgroundServiceFlutterApi? api, {BinaryMessenger? binaryMessenger, String messageChannelSuffix = '',}) {
+  static void setUp(
+    PDelegateBackgroundServiceFlutterApi? api, {
+    BinaryMessenger? binaryMessenger,
+    String messageChannelSuffix = '',
+  }) {
     messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
     {
       final pigeonVar_channel = BasicMessageChannel<Object?>(
-          'dev.flutter.pigeon.webtrit_callkeep_android.PDelegateBackgroundServiceFlutterApi.performAnswerCall$messageChannelSuffix', pigeonChannelCodec,
-          binaryMessenger: binaryMessenger);
+        'dev.flutter.pigeon.webtrit_callkeep_android.PDelegateBackgroundServiceFlutterApi.performAnswerCall$messageChannelSuffix',
+        pigeonChannelCodec,
+        binaryMessenger: binaryMessenger,
+      );
       if (api == null) {
         pigeonVar_channel.setMessageHandler(null);
       } else {
@@ -2390,16 +2393,20 @@ abstract class PDelegateBackgroundServiceFlutterApi {
             return wrapResponse(empty: true);
           } on PlatformException catch (e) {
             return wrapResponse(error: e);
-          }          catch (e) {
-            return wrapResponse(error: PlatformException(code: 'error', message: e.toString()));
+          } catch (e) {
+            return wrapResponse(
+              error: PlatformException(code: 'error', message: e.toString()),
+            );
           }
         });
       }
     }
     {
       final pigeonVar_channel = BasicMessageChannel<Object?>(
-          'dev.flutter.pigeon.webtrit_callkeep_android.PDelegateBackgroundServiceFlutterApi.performEndCall$messageChannelSuffix', pigeonChannelCodec,
-          binaryMessenger: binaryMessenger);
+        'dev.flutter.pigeon.webtrit_callkeep_android.PDelegateBackgroundServiceFlutterApi.performEndCall$messageChannelSuffix',
+        pigeonChannelCodec,
+        binaryMessenger: binaryMessenger,
+      );
       if (api == null) {
         pigeonVar_channel.setMessageHandler(null);
       } else {
@@ -2411,8 +2418,10 @@ abstract class PDelegateBackgroundServiceFlutterApi {
             return wrapResponse(empty: true);
           } on PlatformException catch (e) {
             return wrapResponse(error: e);
-          }          catch (e) {
-            return wrapResponse(error: PlatformException(code: 'error', message: e.toString()));
+          } catch (e) {
+            return wrapResponse(
+              error: PlatformException(code: 'error', message: e.toString()),
+            );
           }
         });
       }
@@ -2425,8 +2434,8 @@ class PPushRegistryHostApi {
   /// available for dependency injection. If it is left null, the default
   /// BinaryMessenger will be used which routes to the host platform.
   PPushRegistryHostApi({BinaryMessenger? binaryMessenger, String messageChannelSuffix = ''})
-      : pigeonVar_binaryMessenger = binaryMessenger,
-        pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
+    : pigeonVar_binaryMessenger = binaryMessenger,
+      pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
   final BinaryMessenger? pigeonVar_binaryMessenger;
 
   static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
@@ -2434,7 +2443,8 @@ class PPushRegistryHostApi {
   final String pigeonVar_messageChannelSuffix;
 
   Future<String?> pushTokenForPushTypeVoIP() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.webtrit_callkeep_android.PPushRegistryHostApi.pushTokenForPushTypeVoIP$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.webtrit_callkeep_android.PPushRegistryHostApi.pushTokenForPushTypeVoIP$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -2444,11 +2454,10 @@ class PPushRegistryHostApi {
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
     return pigeonVar_replyValue as String?;
   }
 }
@@ -2458,12 +2467,18 @@ abstract class PPushRegistryDelegateFlutterApi {
 
   void didUpdatePushTokenForPushTypeVoIP(String? token);
 
-  static void setUp(PPushRegistryDelegateFlutterApi? api, {BinaryMessenger? binaryMessenger, String messageChannelSuffix = '',}) {
+  static void setUp(
+    PPushRegistryDelegateFlutterApi? api, {
+    BinaryMessenger? binaryMessenger,
+    String messageChannelSuffix = '',
+  }) {
     messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
     {
       final pigeonVar_channel = BasicMessageChannel<Object?>(
-          'dev.flutter.pigeon.webtrit_callkeep_android.PPushRegistryDelegateFlutterApi.didUpdatePushTokenForPushTypeVoIP$messageChannelSuffix', pigeonChannelCodec,
-          binaryMessenger: binaryMessenger);
+        'dev.flutter.pigeon.webtrit_callkeep_android.PPushRegistryDelegateFlutterApi.didUpdatePushTokenForPushTypeVoIP$messageChannelSuffix',
+        pigeonChannelCodec,
+        binaryMessenger: binaryMessenger,
+      );
       if (api == null) {
         pigeonVar_channel.setMessageHandler(null);
       } else {
@@ -2475,8 +2490,10 @@ abstract class PPushRegistryDelegateFlutterApi {
             return wrapResponse(empty: true);
           } on PlatformException catch (e) {
             return wrapResponse(error: e);
-          }          catch (e) {
-            return wrapResponse(error: PlatformException(code: 'error', message: e.toString()));
+          } catch (e) {
+            return wrapResponse(
+              error: PlatformException(code: 'error', message: e.toString()),
+            );
           }
         });
       }
@@ -2490,12 +2507,18 @@ abstract class PDelegateSmsReceiverFlutterApi {
   /// Called by native side when a matching SMS is received
   Future<void> onSmsReceived(String text);
 
-  static void setUp(PDelegateSmsReceiverFlutterApi? api, {BinaryMessenger? binaryMessenger, String messageChannelSuffix = '',}) {
+  static void setUp(
+    PDelegateSmsReceiverFlutterApi? api, {
+    BinaryMessenger? binaryMessenger,
+    String messageChannelSuffix = '',
+  }) {
     messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
     {
       final pigeonVar_channel = BasicMessageChannel<Object?>(
-          'dev.flutter.pigeon.webtrit_callkeep_android.PDelegateSmsReceiverFlutterApi.onSmsReceived$messageChannelSuffix', pigeonChannelCodec,
-          binaryMessenger: binaryMessenger);
+        'dev.flutter.pigeon.webtrit_callkeep_android.PDelegateSmsReceiverFlutterApi.onSmsReceived$messageChannelSuffix',
+        pigeonChannelCodec,
+        binaryMessenger: binaryMessenger,
+      );
       if (api == null) {
         pigeonVar_channel.setMessageHandler(null);
       } else {
@@ -2507,8 +2530,10 @@ abstract class PDelegateSmsReceiverFlutterApi {
             return wrapResponse(empty: true);
           } on PlatformException catch (e) {
             return wrapResponse(error: e);
-          }          catch (e) {
-            return wrapResponse(error: PlatformException(code: 'error', message: e.toString()));
+          } catch (e) {
+            return wrapResponse(
+              error: PlatformException(code: 'error', message: e.toString()),
+            );
           }
         });
       }
@@ -2521,8 +2546,8 @@ class PHostSmsReceptionConfigApi {
   /// available for dependency injection. If it is left null, the default
   /// BinaryMessenger will be used which routes to the host platform.
   PHostSmsReceptionConfigApi({BinaryMessenger? binaryMessenger, String messageChannelSuffix = ''})
-      : pigeonVar_binaryMessenger = binaryMessenger,
-        pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
+    : pigeonVar_binaryMessenger = binaryMessenger,
+      pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
   final BinaryMessenger? pigeonVar_binaryMessenger;
 
   static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
@@ -2543,7 +2568,8 @@ class PHostSmsReceptionConfigApi {
   /// messagePrefix: "<#> WEBTRIT:"
   /// regexPattern: r'\{"type":"incoming","handle":"([^"]+)","callID":"([^"]+)","displayName":"([^"]+)","hasVideo":(true|false)\}'
   Future<void> initializeSmsReception({required String messagePrefix, required String regexPattern}) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.webtrit_callkeep_android.PHostSmsReceptionConfigApi.initializeSmsReception$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.webtrit_callkeep_android.PHostSmsReceptionConfigApi.initializeSmsReception$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -2552,12 +2578,7 @@ class PHostSmsReceptionConfigApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[messagePrefix, regexPattern]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
-    _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
   }
 }
 
@@ -2566,8 +2587,8 @@ class PHostActivityControlApi {
   /// available for dependency injection. If it is left null, the default
   /// BinaryMessenger will be used which routes to the host platform.
   PHostActivityControlApi({BinaryMessenger? binaryMessenger, String messageChannelSuffix = ''})
-      : pigeonVar_binaryMessenger = binaryMessenger,
-        pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
+    : pigeonVar_binaryMessenger = binaryMessenger,
+      pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
   final BinaryMessenger? pigeonVar_binaryMessenger;
 
   static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
@@ -2578,7 +2599,8 @@ class PHostActivityControlApi {
   ///
   /// This is an Android-only feature.
   Future<void> showOverLockscreen(bool enable) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.webtrit_callkeep_android.PHostActivityControlApi.showOverLockscreen$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.webtrit_callkeep_android.PHostActivityControlApi.showOverLockscreen$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -2587,12 +2609,7 @@ class PHostActivityControlApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[enable]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
-    _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
   }
 
   /// Turns the screen on when the app's window is shown.
@@ -2600,7 +2617,8 @@ class PHostActivityControlApi {
   /// Typically used in conjunction with [showOverLockscreen].
   /// This is an Android-only feature.
   Future<void> wakeScreenOnShow(bool enable) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.webtrit_callkeep_android.PHostActivityControlApi.wakeScreenOnShow$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.webtrit_callkeep_android.PHostActivityControlApi.wakeScreenOnShow$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -2609,12 +2627,7 @@ class PHostActivityControlApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[enable]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
-    _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
   }
 
   /// Moves the entire task (app) to the background.
@@ -2622,7 +2635,8 @@ class PHostActivityControlApi {
   /// This is an Android-only feature.
   /// Returns `true` if successful.
   Future<bool> sendToBackground() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.webtrit_callkeep_android.PHostActivityControlApi.sendToBackground$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.webtrit_callkeep_android.PHostActivityControlApi.sendToBackground$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -2632,11 +2646,10 @@ class PHostActivityControlApi {
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: false,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
     return pigeonVar_replyValue! as bool;
   }
 
@@ -2644,7 +2657,8 @@ class PHostActivityControlApi {
   ///
   /// Returns `false` on non-Android platforms.
   Future<bool> isDeviceLocked() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.webtrit_callkeep_android.PHostActivityControlApi.isDeviceLocked$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.webtrit_callkeep_android.PHostActivityControlApi.isDeviceLocked$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -2654,11 +2668,10 @@ class PHostActivityControlApi {
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: false,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
     return pigeonVar_replyValue! as bool;
   }
 }

@@ -6,12 +6,12 @@ import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.Bundle
 import android.os.IBinder
+import com.webtrit.callkeep.PCallkeepMicrophoneServiceStatus
 import com.webtrit.callkeep.common.AssetCacheManager
 import com.webtrit.callkeep.common.ContextHolder
 import com.webtrit.callkeep.common.Log
 import com.webtrit.callkeep.common.PermissionsHelper
 import com.webtrit.callkeep.common.parcelableArrayList
-import com.webtrit.callkeep.common.startForegroundServiceCompat
 import com.webtrit.callkeep.models.CallMetadata
 import com.webtrit.callkeep.models.NotificationAction
 import com.webtrit.callkeep.notifications.ActiveCallNotificationBuilder
@@ -27,6 +27,7 @@ class ActiveCallService : Service() {
         ContextHolder.init(applicationContext)
         AssetCacheManager.init(applicationContext)
         Log.initFromContext(applicationContext)
+        running = this
     }
 
     override fun onStartCommand(
@@ -48,33 +49,17 @@ class ActiveCallService : Service() {
                 ?.toMutableList() ?: mutableListOf()
 
         activeCallNotificationBuilder.setCallsMetaData(callsMetadata)
-        val notification = activeCallNotificationBuilder.build()
 
         // startForeground must be called even when there are no calls to show: the service may
         // have been (re)started as foreground and skipping the promotion would kill the process
         // with ForegroundServiceDidNotStartInTimeException.
         //
         // On Android 14+ the MICROPHONE type is rejected with SecurityException when the
-        // promotion happens from the background - which is exactly the START_STICKY restart
-        // after a process kill. Fall back to the phone-call type (not while-in-use restricted)
-        // so the promotion, and the empty-metadata guard below, run instead of crash-looping
-        // the restart.
-        try {
-            startForegroundServiceCompat(
-                this,
-                ActiveCallNotificationBuilder.NOTIFICATION_ID,
-                notification,
-                getForegroundServiceTypes(callsMetadata),
-            )
-        } catch (e: SecurityException) {
-            Log.w(TAG, "onStartCommand: typed promotion rejected, falling back to phone-call type", e)
-            startForegroundServiceCompat(
-                this,
-                ActiveCallNotificationBuilder.NOTIFICATION_ID,
-                notification,
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_PHONE_CALL,
-            )
-        }
+        // promotion happens from the background - the START_STICKY restart after a process
+        // kill, or a call connected while the app is in the background. The promotion falls back
+        // to the phone-call type (not while-in-use restricted) so it, and the empty-metadata
+        // guard below, run instead of crash-looping the restart.
+        val microphoneStatus = promoteToForeground()
 
         if (callsMetadata.isEmpty()) {
             // Empty metadata means a START_STICKY restart delivered a null intent after the
@@ -94,6 +79,8 @@ class ActiveCallService : Service() {
             return START_NOT_STICKY
         }
 
+        reportMicrophoneStatus(microphoneStatus)
+
         // The call now has a notification of its own, so the one that announced it as incoming
         // has nothing left to say. Until this point it had to stay: it is what keeps the
         // incoming-call service in the foreground, and there was nothing else describing the
@@ -102,6 +89,29 @@ class ActiveCallService : Service() {
         IncomingCallService.notifyActiveCallVisible(this)
 
         return START_STICKY
+    }
+
+    private fun promoteToForeground(): PCallkeepMicrophoneServiceStatus =
+        startCallForeground(
+            ActiveCallNotificationBuilder.NOTIFICATION_ID,
+            activeCallNotificationBuilder.build(),
+            getForegroundServiceTypes(callsMetadata),
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_PHONE_CALL,
+        )
+
+    private fun reportMicrophoneStatus(status: PCallkeepMicrophoneServiceStatus) {
+        callsMetadata.forEach { MicrophoneServiceStatusEvent.report(it.callId, status) }
+    }
+
+    private fun retryMicrophoneService(callId: String): PCallkeepMicrophoneServiceStatus? {
+        if (callsMetadata.none { it.callId == callId }) {
+            return null
+        }
+
+        val status = promoteToForeground()
+        reportMicrophoneStatus(status)
+
+        return status
     }
 
     private fun hungUpCall(
@@ -139,16 +149,11 @@ class ActiveCallService : Service() {
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.R -> {
                 val hasVideo = callsMetadata.any { it.hasVideo ?: false }
                 val hasCameraPermission = PermissionsHelper(this).hasCameraPermission()
-                val hasMicrophonePermission = PermissionsHelper(this).hasMicrophonePermission()
-                var types = ServiceInfo.FOREGROUND_SERVICE_TYPE_PHONE_CALL
-
-                // CRITICAL: Explicitly register MICROPHONE type if permission is granted.
-                // Do NOT condition this on 'audioDevice' or output state.
-                // Strict OS implementations (e.g., Samsung OneUI) will block microphone access
-                // when the screen is off if this type is missing, even for active calls.
-                if (hasMicrophonePermission) {
-                    types = types or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
-                }
+                // CRITICAL: Always request the MICROPHONE type (startCallForeground drops it when
+                // the permission is missing). Do NOT condition this on 'audioDevice' or output
+                // state. Strict OS implementations (e.g., Samsung OneUI) will block microphone
+                // access when the screen is off if this type is missing, even for active calls.
+                var types = ServiceInfo.FOREGROUND_SERVICE_TYPE_PHONE_CALL or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
 
                 if (hasVideo && hasCameraPermission) {
                     types = types or ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA
@@ -169,6 +174,9 @@ class ActiveCallService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onDestroy() {
+        if (running === this) {
+            running = null
+        }
         stopForeground(STOP_FOREGROUND_REMOVE)
         super.onDestroy()
     }
@@ -179,5 +187,16 @@ class ActiveCallService : Service() {
         const val EXTRA_CALLS_METADATA = "metadata"
 
         private const val TAG = "ActiveCallService"
+
+        @Volatile
+        private var running: ActiveCallService? = null
+
+        /**
+         * Promotes the running service to the foreground again, for example once the app is back
+         * in the foreground after Android rejected the microphone type. Reports the outcome for
+         * every call of the service and returns it, or returns null when no running service
+         * holds [callId]. Must run on the main thread.
+         */
+        fun retryMicrophoneService(callId: String): PCallkeepMicrophoneServiceStatus? = running?.retryMicrophoneService(callId)
     }
 }

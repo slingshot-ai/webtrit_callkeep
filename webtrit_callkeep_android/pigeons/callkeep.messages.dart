@@ -221,6 +221,8 @@ class PCallkeepConnection {
   late PCallkeepDisconnectCause disconnectCause;
 }
 
+enum PCallkeepMicrophoneServiceStatus { granted, rejected, missingPermission, notRequired }
+
 // TODO: drop the transport-bound "PushNotification" from these two host API names — callkeep
 // should not encode whether a call arrives via push or signaling. Rename here, regenerate pigeon
 // (flutter pub run pigeon --input pigeons/callkeep.messages.dart) and update references:
@@ -410,6 +412,8 @@ abstract class PHostApi {
   PCallRequestError? sendDTMF(String callId, String key);
 
   void onDelegateSet();
+
+  PCallkeepMicrophoneServiceStatus? retryMicrophoneService(String callId);
 }
 
 @HostApi()
@@ -467,6 +471,8 @@ abstract class PDelegateFlutterApi {
 
   @ObjCSelector('didDeactivateAudioSession')
   void didDeactivateAudioSession();
+
+  void didChangeMicrophoneServiceStatus(String callId, PCallkeepMicrophoneServiceStatus status);
 }
 
 @FlutterApi()

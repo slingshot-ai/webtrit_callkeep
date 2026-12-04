@@ -502,6 +502,29 @@ void main() {
   });
 
   // ---------------------------------------------------------------------------
+  // PHostApi.retryMicrophoneService
+  // ---------------------------------------------------------------------------
+
+  group('WebtritCallkeepAndroid — retryMicrophoneService', () {
+    for (final (pigeon, callkeep) in [
+      (PCallkeepMicrophoneServiceStatus.granted, CallkeepMicrophoneServiceStatus.granted),
+      (PCallkeepMicrophoneServiceStatus.rejected, CallkeepMicrophoneServiceStatus.rejected),
+      (PCallkeepMicrophoneServiceStatus.missingPermission, CallkeepMicrophoneServiceStatus.missingPermission),
+      (PCallkeepMicrophoneServiceStatus.notRequired, CallkeepMicrophoneServiceStatus.notRequired),
+    ]) {
+      test('returns ${callkeep.name}', () async {
+        _mockPigeon('$_prefix.PHostApi.retryMicrophoneService', pigeon);
+        expect(await WebtritCallkeepPlatform.instance.retryMicrophoneService('call-1'), callkeep);
+      });
+    }
+
+    test('returns null when no service holds the call', () async {
+      _mockPigeon('$_prefix.PHostApi.retryMicrophoneService', null);
+      expect(await WebtritCallkeepPlatform.instance.retryMicrophoneService('call-1'), isNull);
+    });
+  });
+
+  // ---------------------------------------------------------------------------
   // PHostDiagnosticsApi
   // ---------------------------------------------------------------------------
 

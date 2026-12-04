@@ -1,4 +1,5 @@
 import 'activity_control.dart';
+import 'call_microphone_service.dart';
 import 'sms_bootstrap_reception_config.dart';
 import 'callkeep_diagnostics.dart';
 
@@ -25,4 +26,8 @@ abstract class AndroidCallkeepUtils {
   /// Use this to generate diagnostic reports containing device state,
   /// service status, and recent call failures.
   static final diagnostics = CallkeepDiagnostics();
+
+  /// Tells whether Android lets the foreground service of an active call use the microphone,
+  /// and asks again when it does not.
+  static final microphoneService = CallMicrophoneService();
 }

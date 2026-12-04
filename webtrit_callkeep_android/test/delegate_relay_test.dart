@@ -301,6 +301,26 @@ void main() {
       await _send('$_prefix.PDelegateFlutterApi.didDeactivateAudioSession', []);
       expect(fake.calls['didDeactivateAudioSession'], hasLength(1));
     });
+
+    test('didChangeMicrophoneServiceStatus emits on microphoneServiceEvents', () async {
+      final events = <CallkeepMicrophoneServiceEvent>[];
+      final subscription = WebtritCallkeepPlatform.instance.microphoneServiceEvents.listen(events.add);
+
+      await _send('$_prefix.PDelegateFlutterApi.didChangeMicrophoneServiceStatus', [
+        'call-5',
+        PCallkeepMicrophoneServiceStatus.rejected,
+      ]);
+      await _send('$_prefix.PDelegateFlutterApi.didChangeMicrophoneServiceStatus', [
+        'call-5',
+        PCallkeepMicrophoneServiceStatus.granted,
+      ]);
+      await subscription.cancel();
+
+      expect(events, const [
+        CallkeepMicrophoneServiceEvent('call-5', CallkeepMicrophoneServiceStatus.rejected),
+        CallkeepMicrophoneServiceEvent('call-5', CallkeepMicrophoneServiceStatus.granted),
+      ]);
+    });
   });
 
   // ---------------------------------------------------------------------------

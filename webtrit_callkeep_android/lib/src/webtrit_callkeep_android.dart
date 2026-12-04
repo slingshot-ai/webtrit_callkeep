@@ -35,10 +35,12 @@ class WebtritCallkeepAndroid extends WebtritCallkeepPlatform {
 
   final _diagnosticsApi = PHostDiagnosticsApi();
 
+  final _microphoneServiceEvents = StreamController<CallkeepMicrophoneServiceEvent>.broadcast();
+
   @override
   void setDelegate(CallkeepDelegate? delegate) {
     if (delegate != null) {
-      PDelegateFlutterApi.setUp(_CallkeepDelegateRelay(delegate));
+      PDelegateFlutterApi.setUp(_CallkeepDelegateRelay(delegate, _microphoneServiceEvents));
     } else {
       PDelegateFlutterApi.setUp(null);
     }
@@ -383,12 +385,21 @@ class WebtritCallkeepAndroid extends WebtritCallkeepPlatform {
   Future<bool> isDeviceLocked() {
     return _activityControlApi.isDeviceLocked();
   }
+
+  @override
+  Stream<CallkeepMicrophoneServiceEvent> get microphoneServiceEvents => _microphoneServiceEvents.stream;
+
+  @override
+  Future<CallkeepMicrophoneServiceStatus?> retryMicrophoneService(String callId) {
+    return _api.retryMicrophoneService(callId).then((value) => value?.toCallkeep());
+  }
 }
 
 class _CallkeepDelegateRelay implements PDelegateFlutterApi {
-  const _CallkeepDelegateRelay(this._delegate);
+  const _CallkeepDelegateRelay(this._delegate, this._microphoneServiceEvents);
 
   final CallkeepDelegate _delegate;
+  final StreamController<CallkeepMicrophoneServiceEvent> _microphoneServiceEvents;
 
   @override
   void didPushIncomingCall(PHandle handle, String? displayName, bool video, String callId, PIncomingCallError? error) {
@@ -459,6 +470,11 @@ class _CallkeepDelegateRelay implements PDelegateFlutterApi {
   @override
   void didDeactivateAudioSession() {
     _delegate.didDeactivateAudioSession();
+  }
+
+  @override
+  void didChangeMicrophoneServiceStatus(String callId, PCallkeepMicrophoneServiceStatus status) {
+    _microphoneServiceEvents.add(CallkeepMicrophoneServiceEvent(callId, status.toCallkeep()));
   }
 }
 

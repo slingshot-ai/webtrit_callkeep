@@ -402,4 +402,24 @@ abstract class WebtritCallkeepPlatform extends PlatformInterface {
   Future<bool> isDeviceLocked() {
     throw UnimplementedError('isDeviceLocked() has not been implemented.');
   }
+
+  /// Outcomes of the foreground promotions of the service that holds an active call. Android
+  /// only.
+  ///
+  /// An event comes for each call the service holds, each time the service is promoted: when a
+  /// call becomes active (also after it is resumed from hold), when another call ends while
+  /// this one goes on, and on [retryMicrophoneService]. The same status can come more than once.
+  /// Events come only while a [CallkeepDelegate] is set.
+  Stream<CallkeepMicrophoneServiceEvent> get microphoneServiceEvents {
+    throw UnimplementedError('microphoneServiceEvents has not been implemented.');
+  }
+
+  /// Promotes the service that holds the active call [callId] to the foreground again, to ask
+  /// Android once more for the microphone type. Android only.
+  ///
+  /// Also sends the outcome to [microphoneServiceEvents]. Returns `null` when no active-call
+  /// service holds [callId], for example before the call is connected or after it ends.
+  Future<CallkeepMicrophoneServiceStatus?> retryMicrophoneService(String callId) {
+    throw UnimplementedError('retryMicrophoneService() has not been implemented.');
+  }
 }

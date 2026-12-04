@@ -16,6 +16,7 @@ import com.webtrit.callkeep.common.setShowWhenLockedCompat
 import com.webtrit.callkeep.common.setTurnScreenOnCompat
 import com.webtrit.callkeep.services.broadcaster.ActivityLifecycleState
 import com.webtrit.callkeep.services.core.CallkeepCore
+import com.webtrit.callkeep.services.services.active_call.retryCallMicrophoneService
 import com.webtrit.callkeep.services.services.foreground.ForegroundService
 import com.webtrit.callkeep.services.services.incoming_call.IncomingCallService
 import io.flutter.embedding.engine.plugins.FlutterPlugin
@@ -171,6 +172,9 @@ class WebtritCallkeepPlugin :
                 ?: callback(Result.failure(IllegalStateException("ForegroundService not connected")))
 
             override fun onDelegateSet() = foregroundService?.onDelegateSet() ?: Unit
+
+            // The active-call services run without ForegroundService, so a retry works unbound.
+            override fun retryMicrophoneService(callId: String): PCallkeepMicrophoneServiceStatus? = retryCallMicrophoneService(callId)
         }
 
     private var delegateLogsFlutterApi: PDelegateLogsFlutterApi? = null

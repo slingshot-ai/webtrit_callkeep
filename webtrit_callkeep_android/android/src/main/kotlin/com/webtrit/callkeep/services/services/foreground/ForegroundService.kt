@@ -15,6 +15,7 @@ import com.webtrit.callkeep.PAudioDevice
 import com.webtrit.callkeep.PCallRequestError
 import com.webtrit.callkeep.PCallRequestErrorEnum
 import com.webtrit.callkeep.PCallkeepConnectionState
+import com.webtrit.callkeep.PCallkeepMicrophoneServiceStatus
 import com.webtrit.callkeep.PDelegateFlutterApi
 import com.webtrit.callkeep.PEndCallReason
 import com.webtrit.callkeep.PEndCallReasonEnum
@@ -48,6 +49,8 @@ import com.webtrit.callkeep.services.broadcaster.ConnectionEvent
 import com.webtrit.callkeep.services.core.AnswerCallRoute
 import com.webtrit.callkeep.services.core.CallkeepCore
 import com.webtrit.callkeep.services.core.ConnectionEventListener
+import com.webtrit.callkeep.services.services.active_call.MicrophoneServiceStatusEvent
+import com.webtrit.callkeep.services.services.active_call.retryCallMicrophoneService
 import com.webtrit.callkeep.services.services.incoming_call.IncomingCallRelease
 import com.webtrit.callkeep.services.services.incoming_call.IncomingCallService
 import java.util.concurrent.ConcurrentHashMap
@@ -178,6 +181,10 @@ class ForegroundService :
 
             CallMediaEvent.SentDTMF -> {
                 handleCSReportSentDTMF(data)
+            }
+
+            CallMediaEvent.MicrophoneServiceStatusChanged -> {
+                handleMicrophoneServiceStatusChanged(data)
             }
 
             else -> { /* per-call events handled by dynamic receivers in startCall() */ }
@@ -1249,6 +1256,13 @@ class ForegroundService :
             ) {}
         }
     }
+
+    private fun handleMicrophoneServiceStatusChanged(extras: Bundle?) {
+        val (callId, status) = MicrophoneServiceStatusEvent.fromBundle(extras) ?: return
+        flutterDelegateApi?.didChangeMicrophoneServiceStatus(callId, status) {}
+    }
+
+    override fun retryMicrophoneService(callId: String): PCallkeepMicrophoneServiceStatus? = retryCallMicrophoneService(callId)
 
     /**
      * Callback triggered from the Flutter side when the delegate is set.
